@@ -101,6 +101,9 @@ h1{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.1;margi
 .nm.recording{background:var(--edit);border-color:var(--edit);color:var(--accent-ink)}
 @media (max-width:700px){.nmrow{grid-template-columns:1fr 1fr}}
 .msg{max-width:880px;margin:6px auto 0;font-size:12px;color:var(--muted)}
+.adnote a{color:var(--accent);font-weight:600}
+.adnote button{font-size:11px;padding:1px 8px;margin-left:6px}
+.player.compact .adnote:not([hidden]){display:block}
 .v.edited sup::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--edit);margin-left:3px;vertical-align:.2em}
 body.editing .v{outline:1px dashed var(--line);outline-offset:1px}
 body.editing .v:hover{background:var(--soft);outline-color:var(--edit)}
@@ -322,10 +325,12 @@ main{padding-block:28px var(--player-h,190px)}
       <details class="cmdlist" id="cmdList"><summary>&#127908; Voice command list</summary><ul id="cmdItems"></ul></details>
       </div>
       <p class="say" id="ytCredit" style="flex:1 1 100%;margin:0"></p>
+      <p class="say" id="adNote2" hidden style="flex:1 1 100%;margin:0">YouTube may show commercials. <a href="https://www.youtube.com/premium" target="_blank" rel="noopener">Sign up for YouTube Premium to listen without commercials</a>. Premium works on this page when this browser is signed in to YouTube with that account and is not blocking YouTube cookies.</p>
       </div>
     </div>
     <p class="msg"><span id="editStatus" class="status"></span></p>
     <p class="msg" id="msg">Tip: tap any verse to hear the reading from there.</p>
+    <p class="msg adnote" id="adNote">The readings play from YouTube, so YouTube may show commercials before or during a reading. The words wait while a commercial plays. <a href="https://www.youtube.com/premium" target="_blank" rel="noopener">Sign up for YouTube Premium to listen without commercials</a> <button type="button" id="adHide" aria-label="Hide this notice">Hide</button></p>
   </div>
 </div>
 
@@ -1237,6 +1242,8 @@ $('moreBtn').onclick=()=>{ const h=document.querySelector('header.top'), o=!h.cl
   $('modeChr').onclick=()=>switchTo('chrono');
 })();
 $('qrSave').href=document.querySelector('#qrPanel .qrmain').src;
+if(load('adnote-hidden')==='1'){ $('adNote').hidden=true; $('adNote2').hidden=false; }
+$('adHide').onclick=()=>{ $('adNote').hidden=true; $('adNote2').hidden=false; store('adnote-hidden','1'); $('msg').textContent='Notice hidden. The YouTube Premium link stays under Settings.'; };
 $('qrBtn').onclick=()=>{ $('qrPanel').hidden=false; $('qrClose').focus(); };
 $('qrClose').onclick=()=>{ $('qrPanel').hidden=true; $('qrBtn').focus(); };
 $('qrPanel').addEventListener('click',e=>{ if(e.target===$('qrPanel')) $('qrClose').click(); });
