@@ -1,139 +1,1466 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Follow-Along Bible</title>
-<meta name="description" content="Listen to the King James Bible read aloud and follow the words as each verse is highlighted.">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#15171a);--ink:light-dark(#1d2320,#e8e6df);--soft:light-dark(#646b66,#a2a8a3);--line:light-dark(#dcdcd2,#30363a);--panel:light-dark(#ffffff,#1d2024);--accent:light-dark(#2e4a7c,#a3b8e2);--on:light-dark(#fbe9a8,#5b4c12);--onink:light-dark(#1d2320,#fff6cc)}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px}
-button{cursor:pointer}
-button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px}
-.wrap{max-width:760px;margin:0 auto}
-h1{font:600 20px/1.2 Georgia,serif;margin:0 0 6px}
-#vid{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-#vid.small{max-width:230px}
-#player,#vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-#now{font-weight:600;min-width:9ch}
-#status{color:var(--soft);font-size:14px;margin:6px 0 0}
-details{margin-top:6px;font-size:14px;color:var(--soft)}
-details .bar{margin-top:6px}
-main{padding:16px 12px 40vh}
-h2{font:600 26px/1.2 Georgia,serif;margin:28px 0 10px;scroll-margin-top:var(--top,330px)}
-h2:first-child{margin-top:0}
-.v{font:400 20px/1.7 Georgia,serif;display:block;padding:4px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;scroll-margin-top:var(--top,330px)}
-.v sup{font:600 12px system-ui,sans-serif;color:var(--accent);margin-right:6px}
-.v:hover{background:var(--panel)}
-.v.on{background:var(--on);color:var(--onink)}
-#credit{color:var(--soft);font-size:14px;margin-top:40px}
-#credit a{color:var(--accent)}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Free audio Bible: the King James Version in modern English, standard or chronological order, with read-aloud, a 365-day plan and highlighting.">
+<style>[hidden]{display:none!important}body{margin:0}</style>
 </head>
 <body>
-<div id="top"><div class="wrap">
-  <h1 id="title">Follow-Along Bible</h1>
-  <div id="vid"><div id="player"></div></div>
-  <div class="bar">
-    <button id="play" type="button">Play</button>
-    <select id="chap" aria-label="Chapter"></select>
-    <span id="now"></span>
-    <button id="follow" type="button" aria-pressed="true" title="Keep the verse being read in view">Follow</button>
-    <button id="size" type="button" aria-pressed="false" title="Make the video smaller to show more text">Small video</button>
+<title>Follow-Along Bible in a Year</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F4F4EF; --panel:#FFFFFD; --ink:#1D2320; --muted:#646B66; --line:#D9DBD3;
+  --accent:#2E4A7C; --accent-ink:#FFFFFF; --hl:#EBDDAE; --day:#2F6B55; --readbg:#DDEBE3; --yel:#FBE77A; --yel-ink:#1D2320; --edit:#8A4F1D; --hl-ink:#1D2320; --soft:#E7EAE3;
+  --serif:"EB Garamond",Garamond,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#131715; --panel:#1B201D; --ink:#E6E4DC; --muted:#9BA29D; --line:#2E3531;
+    --accent:#A3B8E2; --accent-ink:#131715; --hl:#4B4228; --day:#7CC3A5; --readbg:#1F3A2F; --yel:#6B5A12; --yel-ink:#FFF6CC; --edit:#E0A66B; --hl-ink:#F3EBD2; --soft:#232926;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#131715; --panel:#1B201D; --ink:#E6E4DC; --muted:#9BA29D; --line:#2E3531;
+  --accent:#A3B8E2; --accent-ink:#131715; --hl:#4B4228; --day:#7CC3A5; --readbg:#1F3A2F; --yel:#6B5A12; --yel-ink:#FFF6CC; --edit:#E0A66B; --hl-ink:#F3EBD2; --soft:#232926;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:14px;}
+.app{display:flex;flex-direction:column;min-height:100%;}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);border-bottom:1px solid var(--line);padding-block:10px;padding-inline:16px;}
+.toprow{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;}
+.brand{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.01em;margin-right:auto;white-space:nowrap}
+.brand small{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:6px}
+select,input[type=search],button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px;}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer}
+button:hover{border-color:var(--muted)}
+.nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#book{max-width:170px}
+#search{width:190px;max-width:100%}
+main{flex:1;padding-inline:16px;padding-block:28px 190px;}
+.page{max-width:680px;margin:0 auto;}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.1;margin:4px 0 22px;text-wrap:balance}
+.text{font-family:var(--serif);font-size:21px;line-height:1.7;}
+.v{border-radius:4px;padding:1px 2px;cursor:pointer;transition:background .2s}
+.v:hover{background:var(--soft)}
+.v.on{background:var(--hl);color:var(--hl-ink)}
+.v sup{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--accent);margin-right:3px;vertical-align:.55em;font-variant-numeric:tabular-nums}
+.chapnav{display:flex;justify-content:space-between;gap:10px;margin-top:34px;border-top:1px solid var(--line);padding-top:16px}
+.results h2{font-family:var(--serif);font-weight:500;font-size:28px;margin:4px 0 6px}
+.results .count{color:var(--muted);margin-bottom:16px}
+.hit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 2px}
+.hit:hover{background:var(--soft)}
+.hit b{font-family:var(--sans);font-size:12px;letter-spacing:.04em;color:var(--accent);display:block;margin-bottom:3px}
+.hit span{font-family:var(--serif);font-size:18px;line-height:1.5}
+.hit mark{background:var(--hl);color:var(--hl-ink);border-radius:2px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding-inline:16px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.06)}
+.prow{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.transport{display:flex;gap:8px;align-items:center}
+#ytbox{position:relative;flex:none;width:200px;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+#ytbox.small{width:120px}
+#ytbox iframe,#ytplayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:700px){#ytbox{width:160px;margin:0 auto}#ytbox.small{width:104px}}
+.micnote{flex-basis:100%;margin:-2px 0 0;font-size:12px;line-height:1.3}
+.micnote:empty{display:none}
+.player.compact .msg{display:none}
+.play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-width:118px}
+.play:hover{border-color:var(--accent);filter:brightness(1.08)}
+.now{font-size:12px;color:var(--muted);min-width:120px;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#voice{max-width:260px}
+.range{display:flex;align-items:center;gap:8px}
+.range input{width:110px;accent-color:var(--accent)}
+.range output{font-variant-numeric:tabular-nums;font-size:12px;width:34px}
+.check{display:flex;align-items:center;gap:6px;font-size:13px}
+.check input{accent-color:var(--accent)}
+.cmdlist{font-size:13px;flex-basis:100%}
+.cmdlist summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+.cmdlist ul{margin:6px 0 4px;padding-left:18px;max-height:50vh;overflow:auto}
+.cmdlist li{margin:3px 0;line-height:1.35}
+.cmdlist .say{color:var(--muted)}
+.cmdlist .nm{font-size:12px;padding:3px 8px;margin:2px 2px 0 0}
+.cmdlist .nmgrid{max-height:50vh;overflow:auto;margin:6px 0 4px}
+.nmtools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.nmtools input{flex:1 1 150px;min-width:0}
+#nmOut{width:100%;box-sizing:border-box;font:12px/1.4 var(--sans);margin:4px 0}
+.nmrow{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:4px 12px;padding:8px 2px;border-bottom:1px solid var(--line);align-items:start}
+.nmrow.mine .nmcur{color:var(--edit);font-weight:600}
+.nmc{min-width:0;overflow-wrap:anywhere}
+.nml{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.nmin{width:100%;box-sizing:border-box;padding:5px 7px;margin-bottom:2px}
+.nm.recording{background:var(--edit);border-color:var(--edit);color:var(--accent-ink)}
+@media (max-width:700px){.nmrow{grid-template-columns:1fr 1fr}}
+.msg{max-width:880px;margin:6px auto 0;font-size:12px;color:var(--muted)}
+.v.edited sup::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--edit);margin-left:3px;vertical-align:.2em}
+body.editing .v{outline:1px dashed var(--line);outline-offset:1px}
+body.editing .v:hover{background:var(--soft);outline-color:var(--edit)}
+.editbox{display:block;margin:10px 0 14px;padding:12px;border:1px solid var(--edit);border-radius:8px;background:var(--panel);font-family:var(--sans)}
+.editbox .ref{font-size:12px;font-weight:600;color:var(--edit);letter-spacing:.04em;margin-bottom:6px}
+.editbox textarea{width:100%;min-height:96px;font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:8px}
+.editbox .orig{font-size:12px;color:var(--muted);margin-top:6px}
+.editbox .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.save{background:var(--edit);border-color:var(--edit);color:var(--accent-ink);font-weight:600}
+#editBtn[aria-pressed="true"]{background:var(--edit);border-color:var(--edit);color:var(--accent-ink)}
+.confirm{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.confirm[hidden]{display:none}
+#clearYes{color:var(--edit);border-color:var(--edit)}
+.status{font-size:12px;color:var(--muted)}
+.v.read{background:var(--readbg)}
+.v.read.on{background:var(--hl)}
+#saveBtn.dirty::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--edit);margin-left:6px;vertical-align:.15em}
+.savedat{font-size:12px;color:var(--muted)}
+.v.dayend{text-decoration:underline;text-decoration-color:var(--day);text-decoration-thickness:2px;text-underline-offset:5px}
+.daybreak{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--day)}
+.daybreak::before,.daybreak::after{content:"";flex:1;border-top:2px solid var(--day)}
+.daystart{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--day);border:1px solid var(--day);border-radius:999px;padding:2px 9px;margin-bottom:10px}
+#day{max-width:230px}
+.startrow{display:flex;justify-content:center;margin:2px 0 10px;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.startrow button{font-size:12px;padding:5px 10px}
+.startbtn{color:var(--day);border-color:var(--day);background:transparent}
+.startconfirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.startconfirm[hidden]{display:none}
+.sessbar{max-width:880px;margin:8px auto 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.sessbar b{color:var(--day)}
+.sessbar button{font-size:12px;padding:5px 10px}
+body.picking .v{outline:1px dashed var(--day);outline-offset:1px}
+body.picking .v:hover{background:var(--readbg)}
+.stopmark{display:block;margin:4px 0 8px;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--edit);letter-spacing:.04em}
+.stopmark::before{content:"\25B8  "}
+.gridwrap{flex:1 1 100%}
+.gridhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:6px}
+.gridhead b{color:var(--day)}
+.daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:3px;max-height:220px;overflow-y:auto;padding:2px}
+.dcell{font:600 10px/1 var(--sans);font-variant-numeric:tabular-nums;padding:6px 0;border-radius:4px;border:1px solid var(--line);background:var(--ground);color:var(--muted);text-align:center;cursor:pointer}
+.dcell.part{background:var(--readbg);color:var(--ink)}
+.dcell.full{background:var(--day);border-color:var(--day);color:var(--panel)}
+.dcell.today{outline:2px solid var(--edit);outline-offset:1px}
+.yearbar{margin:-8px 0 22px;font-family:var(--sans)}
+.ybtext{font-size:13px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.ybtext b{color:var(--day);font-weight:600}
+.ybstrip{display:flex;height:14px;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--ground);position:relative}
+.ybstrip i{flex:1 1 0;min-width:0}
+.ybstrip i.full{background:var(--day)}
+.ybstrip i.part{background:var(--readbg)}
+.ybstrip i.here{box-shadow:inset 0 0 0 2px var(--edit);background-clip:padding-box;flex-basis:3px;flex-grow:3}
+.yblegend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11px;color:var(--muted)}
+.yblegend .k{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--line);background:var(--ground);margin-right:5px;vertical-align:-1px}
+.yblegend .k.full{background:var(--day);border-color:var(--day)}
+.yblegend .k.part{background:var(--readbg)}
+.yblegend .k.here{border:2px solid var(--edit)}
+.v.yel{background:var(--yel);color:var(--yel-ink)}
+.v.yel.read{box-shadow:inset 0 -3px 0 var(--day)}
+#yelClear{border-color:var(--yel)}
+#yelBtn{background:var(--yel);border-color:var(--yel);color:var(--yel-ink)}
+#yelBtn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--yel-ink) inset;font-weight:600}
+#hlBtn[aria-pressed="true"]{background:var(--day);border-color:var(--day);color:var(--panel)}
+body.hl .v{cursor:text}
+body.hl .v:hover{outline:1px dashed var(--day);outline-offset:1px}
+.tracker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.ring{position:relative;width:46px;height:46px;border-radius:50%;padding:0;border:0;background:transparent;flex:none;cursor:pointer}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg);display:block}
+.ring .track{fill:none;stroke:var(--line);stroke-width:4}
+.ring .bar{fill:none;stroke:var(--day);stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring .core{fill:var(--panel);stroke:var(--day);stroke-width:1.5}
+.ring.done .core{fill:var(--day)}
+.ring .tick{position:absolute;inset:0;display:grid;place-items:center;font:600 16px/1 var(--sans);color:var(--day)}
+.ring.done .tick{color:var(--panel)}
+.ring:hover .core{stroke-width:2.5}
+.trackinfo{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:var(--muted);text-align:left;line-height:1.4}
+.trackinfo b{color:var(--day);font-weight:600}
+.late{color:var(--edit)!important}
+.chip{display:flex;align-items:center;gap:8px;padding:1px 10px 1px 2px}
+.chip .ring,.chip .ring svg{width:48px;height:48px}
+.chip .ring .tick{font-size:12px;font-weight:700;color:var(--day)}
+.chip .ring .core{fill:var(--panel)}
+.planbox{max-width:880px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:13px}
+@media (prefers-reduced-motion:reduce){.ring .bar{transition:none}}
+.modeswitch{display:inline-flex;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
+.modeswitch button{border:0;border-radius:0;background:var(--panel);color:var(--accent);font-weight:600;padding:7px 12px}
+.modeswitch button+button{border-left:1px solid var(--accent)}
+.modeswitch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.qrbtn{font-weight:600;color:var(--accent);border-color:var(--accent)}
+.qrback{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px}
+.qrcard{position:relative;background:#fff;color:#1D2320;border-radius:12px;max-width:420px;width:100%;padding:22px 20px;text-align:center;font-family:var(--sans);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.qrcard h2{font-family:var(--serif);font-weight:500;font-size:26px;margin:0 0 6px}
+.qrsub{font-size:13px;color:#4a514c;margin:0 0 12px}
+.qrmain{display:block;width:min(320px,100%);height:auto;margin:0 auto}
+.qrurl{font-size:14px;font-weight:600;margin:6px 0 12px}
+.qrbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.qrbtns a,.qrbtns button{font:600 14px var(--sans);padding:9px 14px;border-radius:6px;border:1px solid #2E4A7C;background:#fff;color:#2E4A7C;text-decoration:none;cursor:pointer}
+.qrbtns .qrsave{background:#2E4A7C;color:#fff}
+.qrpair{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;border-top:1px solid #D9DBD3;padding-top:12px}
+.qrpair figure{margin:0;width:150px}.qrpair img{width:140px;height:140px}
+.qrpair figcaption{font-size:12px;color:#4a514c}
+.qrclose{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:18px;color:#4a514c}
+.qrmsg{font-size:12px;color:#4a514c;margin:8px 0 0;min-height:1em}
+@media print{
+  body.printqr .app > *:not(#qrPanel){display:none!important}
+  body.printqr .qrback{position:static;background:#fff;padding:0}
+  body.printqr .qrcard{box-shadow:none;max-width:none}
+  body.printqr .qrmain{width:4in}
+  body.printqr .noprint,body.printqr .qrclose{display:none!important}
+}
+.save2{font-weight:600;color:var(--day);border-color:var(--day)}
+#saveBtn2.dirty::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--edit);margin-left:6px;vertical-align:.15em}
+.loading{font-family:var(--serif);font-size:20px;color:var(--muted)}
+@media (max-width:640px){
+  h1{font-size:32px}.text{font-size:19px}
+  .brand{width:100%}
+  #voice{max-width:100%}
+  .field.voice{flex:1 1 100%}
+}
+main{padding-block:28px var(--player-h,190px)}
+.pset{display:contents}
+.morebtn{display:none}
+.psetbtn{display:none}
+.v{scroll-margin-top:calc(var(--header-h,0px) + 24px);scroll-margin-bottom:calc(var(--player-h,0px) + 24px)}
+@media (max-width:700px){
+  header.top{position:relative;top:auto}           /* header scrolls away so the text has the screen */
+  .player{padding-top:8px}
+  .prow{gap:8px}
+  .transport{width:100%}
+  .transport{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr;gap:5px}
+  .transport button{white-space:nowrap;padding:9px 2px;font-size:13px;min-width:0;text-align:center}
+  .transport .play{min-width:0}
+  .psetbtn{display:inline-block}
+  .morebtn{display:inline-block}
+  header.top .mobmore{display:none}
+  header.top.open .mobmore{display:flex}
+  .brand{font-size:17px}
+  header.top .nav{flex-wrap:wrap}
+  #book{flex:1;max-width:none}
+  .pset{display:none;width:100%;flex-wrap:wrap;gap:10px 16px}
+  .pset.open{display:flex}
+  .now{min-width:0;width:100%}
+  .player .msg{margin-top:2px;font-size:11px}
+  .player .msg:empty{display:none}
+  #editStatus:empty{display:none}
+  main{padding-block:20px var(--player-h,140px)}
+}
+@media (prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="toprow">
+      <div class="brand">Follow-Along Bible<small id="modeName">Chronological order</small></div>
+      <div class="modeswitch" role="group" aria-label="Bible order"><button id="modeStd" aria-pressed="false" title="Books in the usual order, Genesis to Revelation">Standard</button><button id="modeChr" aria-pressed="false" title="Chapters arranged in the order events happened">Chronological</button></div>
+      <div class="nav">
+        <button id="prev" aria-label="Previous chapter in time order" title="Previous chapter in time order">&#8249;</button>
+        <select id="book" aria-label="Book"></select>
+        <select id="chap" aria-label="Chapter"></select>
+        <button id="next" aria-label="Next chapter in time order" title="Next chapter in time order">&#8250;</button>
+        <button id="backupBtn" class="qrbtn" title="Download a backup file of your progress (both Bible orders)">&#8681; Back up</button>
+        <button id="qrBtn" class="qrbtn" hidden aria-haspopup="dialog" title="Show the QR code to share, save or print">&#9638; QR code</button>
+        <button id="moreBtn" class="morebtn" aria-expanded="false" aria-controls="moretools">&#9776; More</button>
+      </div>
+      <div class="nav mobmore" id="moretools"><select id="day" aria-label="Daily reading"></select><button id="genBtn" title="Jump to Genesis 1:1">Genesis 1:1</button><button id="psBtn" title="Jump to Psalms 1:1">Psalms 1:1</button><button id="provBtn" title="Jump to Proverbs 1:1">Proverbs 1:1</button><button id="mattBtn" title="Jump to Matthew 1:1, the start of the New Testament">Matthew 1:1</button><button id="johnBtn" title="Jump to John 1:1">John 1:1</button><button id="revBtn" title="Jump to Revelation 1:1">Revelation 1:1</button><button id="today" title="Go to today’s reading">Today</button><button id="progChip" class="chip" aria-expanded="false" title="Your reading progress"></button><button id="hlBtn" aria-pressed="false" title="Turn on, then tap verses or drag across text to mark it read">Highlight</button><button id="yelBtn" aria-pressed="false" title="Turn on, then tap verses or drag across text to mark them in yellow">Yellow</button><button id="yelClear" title="Remove yellow from every verse in this chapter">Clear yellow</button><button id="editBtn" hidden aria-pressed="false" title="Turn on editing, then click a verse to change it">Edit verses</button><button id="exportBtn" title="Save the whole Bible with your edits as a spreadsheet file">Export</button></div>
+      <div class="nav searchgrp mobmore"><form id="sform" role="search"><input id="search" type="search" placeholder="Search words or John 3:16" aria-label="Search the Bible"></form><button id="saveBtn" title="Save your check marks, read verses and place">Save progress</button><button id="clearProg" title="Clear all check marks and highlights">Reset progress</button><button id="restoreBtn" title="Load your progress from a backup file">Restore backup</button><input id="restoreFile" type="file" accept=".json,application/json,text/plain" hidden><span id="restoreConfirm" class="confirm" hidden><span id="restoreText"></span> <button id="restoreYes">Yes, restore</button> <button id="restoreNo">Cancel</button></span><span id="clearConfirm" class="confirm" hidden>Reset to 365 days left and clear all highlights? <button id="clearYes">Yes, reset</button> <button id="clearNo">Keep</button></span></div>
+    </div>
+    <div class="sessbar mobmore" id="sessbar" role="region" aria-label="Reading session"></div>
+    <div class="planbox" id="planbox" hidden>
+      <div class="gridwrap"><div class="gridhead"><b id="gridCount"></b><span class="status">Tap a day to open it. Filled = fully highlighted, tinted = started.</span></div><div class="daygrid" id="daygrid"></div></div>
+      <label for="planStart">Counting from</label><input type="date" id="planStart">
+      <span class="status" id="planNote"></span><span class="savedat" id="savedAt"></span>
+    </div>
+  </header>
+
+  <div class="qrback" id="qrPanel" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="qrcard">
+      <button class="qrclose" id="qrClose" aria-label="Close">&#10005;</button>
+      <h2 id="qrTitle">Share My Bible Reader</h2>
+      <p class="qrsub">Scan with a phone camera to open both Bibles, Standard and Chronological. No sign-in needed.</p>
+      <img class="qrmain" style="margin-bottom:12px" src="qr-code.png" alt="QR code for arkace3421.github.io/bible" width="320" height="380">
+      <div class="qrbtns noprint"><a class="qrsave" href="qr-code.png" download="My-Bible-Reader-QR.png">Save picture</a><button id="qrPrint">Print</button><button id="qrCopy">Copy link</button></div>
+      <div class="qrpair">
+        <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFICAIAAAC9dvBkAAAHdklEQVR4Xu3dQa7jNhQF0fwg+99yB0HGCnADErKrzxkLMkW7wMFr/f759evXH0DLn63HAf4hbAgSNgQJG4KEDUHChiBhQ5CwIUjYECRsCBI2BAkbgoQNQcKGIGFDkLAhSNgQJGwIEjYECRuChA1BwoYgYUOQsCFI2BAkbAgSNgQJG4KEDUHChiBhQ9Bft5/p5+fn9kccsf4/4etzrfc/5Wmd63rW533y9Lmfts7b1v1fObEhSNgQJGwIEjYECRuChA1Bwoag63PsJ7fneE/emseemtPefq51net+rvc/5dt/bysnNgQJG4KEDUHChiBhQ5CwIUjYEPTaHPvJOhd9cmpu+S3rWd9zPrVv6+eu159a57f83k5xYkOQsCFI2BAkbAgSNgQJG4KEDUEfN8f+Fus8dp2HP91/nc+v159a52rdT/6bExuChA1BwoYgYUOQsCFI2BAkbAgyx/6f1r+PvV7/ZJ0zPzk1Jz+1nlP7w7+c2BAkbAgSNgQJG4KEDUHChiBhQ9DHzbHX94ffcur94XUO/Nb+rHPmp+tP3efUPpy6z6dxYkOQsCFI2BAkbAgSNgQJG4KEDUGvzbHX+e23W+fev9v1t/1uvzcnNgQJG4KEDUHChiBhQ5CwIUjYEPRTfR/1lHX++Wn7eer959s+bd++nRMbgoQNQcKGIGFDkLAhSNgQJGwIuj7H/t3mqKfm3qfu8+TU93J7/nxqnbfd3oeVExuChA1BwoYgYUOQsCFI2BAkbAi6/nfFP22+99bf635ye169Wtdze858+/ez/h5W6/6c4sSGIGFDkLAhSNgQJGwIEjYECRuCrr+P/WSdl96eN673P3X9qf05ZZ0br3Pa9fp1f95a/5N1Pac4sSFI2BAkbAgSNgQJG4KEDUHChqDr72Ov1rnfev2TU/PV1al5/vpcp65frd9X9Xu5zYkNQcKGIGFDkLAhSNgQJGwIEjYEff372Kt1Lnpqznz7PrffD3+yPteT2/Pt2+tc778+78qJDUHChiBhQ5CwIUjYECRsCBI2BL02x35yas68zgnXOeRbTs2r1+c9tZ+n1n/q97Pe55R1P1dObAgSNgQJG4KEDUHChiBhQ5CwIej6HPvUXHp1al56e967Wtfz5Pb+3J7TntqH227vwxMnNgQJG4KEDUHChiBhQ5CwIUjYEPTa/4+9zrefPN1nvf9bc9Hbn3t7jrrOwz/Nuj/r7+otTmwIEjYECRuChA1BwoYgYUOQsCHo+vvYq9tz3SfrPPPJOue8/bzrnPnUPpyy7s/6vJ/2ezjFiQ1BwoYgYUOQsCFI2BAkbAgSNgR93PvYT96aT96eo65z41Nz8lOfe9vtdb71u7rNiQ1BwoYgYUOQsCFI2BAkbAgSNgS99j72Oh++7dS8dJ2Lrp/7ZN3P2+tc5+2r9f639+fJqe935cSGIGFDkLAhSNgQJGwIEjYECRuCrr+PfWp+uFrnnE/W+6zPe9s6R13n26tP25/1e3+y7tv6vayc2BAkbAgSNgQJG4KEDUHChiBhQ9DXv4+9zgNPzVHXueVqfa5T1v1Z9+Gt65+cet5P48SGIGFDkLAhSNgQJGwIEjYECRuCrs+x1znhk3X+efs+p6zz6tv7uTq1ntvf16l9fus+Kyc2BAkbgoQNQcKGIGFDkLAhSNgQdP3vij+5PQ98mq+uc9fb8/Mnp9Z5yu2/r77+HtbrT+3zep9T61w5sSFI2BAkbAgSNgQJG4KEDUHChqDX5thveWuuuM6BT7n9uW/N228/16l/v/AWJzYECRuChA1BwoYgYUOQsCFI2BD0cXPsdT65zlHX69+aez9Z17POY0/df7V+L09u32fdz/X3fIoTG4KEDUHChiBhQ5CwIUjYECRsCLr+/2N/u9tzyLfuf8o6916fd71+td7/9vWnOLEhSNgQJGwIEjYECRuChA1Bwoag6+9jn3o/9raneew6p12t91/3c31/+NR6Tt1ntc6ZT3nrc584sSFI2BAkbAgSNgQJG4KEDUHChqDrc+wn65zzlHUOvF6/OrUP67z6yTqPXdd/ap23f1e3v/fbnNgQJGwIEjYECRuChA1BwoYgYUPQa3PsJ6fmh+t8dbXe/+m51rnxKev63/q+1n27bd23t75fJzYECRuChA1BwoYgYUOQsCFI2BD0cXPsb7HOJ9f555P1feb1c08913qfT3veb+fEhiBhQ5CwIUjYECRsCBI2BAkbgsyxD1vfJz81Z36yrmd1al59av3r867/LmC1fr+nOLEhSNgQJGwIEjYECRuChA1Bwoagj5tjvzX3e3J7znl77rru51vruT0Pf7I+71vrXDmxIUjYECRsCBI2BAkbgoQNQcKGoNfm2Ov88C3fss7Vqec6Nddd/73Aev2Tdc7/5NQ+nOLEhiBhQ5CwIUjYECRsCBI2BAkbgn5OzfGAz+HEhiBhQ5CwIUjYECRsCBI2BAkbgoQNQcKGIGFDkLAhSNgQJGwIEjYECRuChA1BwoYgYUOQsCFI2BAkbAgSNgQJG4KEDUHChiBhQ5CwIUjYECRsCBI2BAkbgv4G1nb8p5azCZIAAAAASUVORK5CYII=" alt="QR code that opens the Standard order" width="140" height="140"><figcaption>Opens the <b>Standard</b> Bible</figcaption></figure>
+        <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFICAIAAAC9dvBkAAAHiUlEQVR4Xu3dQWrgOBBA0cnQ979yhjmAGgpK2P68tzaOLOejRbXTP7+/v/8ALf+2Hgf4n7AhSNgQJGwIEjYECRuChA1BwoYgYUOQsCFI2BAkbAgSNgQJG4KEDUHChiBhQ5CwIUjYECRsCBI2BAkbgoQNQcKGIGFDkLAhSNgQJGwIEjYECRuChA1Bf24/08/Pz+0fsWL6/4Sfnut0n9vXn0z3f7r+qen9t97L20yfa8qJDUHChiBhQ5CwIUjYECRsCBI2BF2fY5/cnuOdTOe6W+vfet6t9U/dnj9v7c/W+9ry1PtyYkOQsCFI2BAkbAgSNgQJG4KEDUGPzbFPtuZ+W3PRre+ot0yfa7qf0+fdmm9P1zndh6/8vm1xYkOQsCFI2BAkbAgSNgQJG4KEDUGvm2N/xXTeu2Xr507nwFtz5q3183dObAgSNgQJG4KEDUHChiBhQ5CwIcgc+2O2vn8+2ZozT+8zvZ6/c2JDkLAhSNgQJGwIEjYECRuChA1Br5tjT78T/orpnHZ6/cn0PtP9n36nPV3P9Pqp6fN+hRMbgoQNQcKGIGFDkLAhSNgQJGwIemyOPZ1/vs3Wd9HTOe3W9SfT+59M9+e2r/++TTmxIUjYECRsCBI2BAkbgoQNQcKGoOtz7Or3rtN57/T6k+l8+Pb+T9dz2+3n/QonNgQJG4KEDUHChiBhQ5CwIUjYEHR9jj2d3z713exp/rk1p53OV2/vw/S9TD31vLf37WT6vLc5sSFI2BAkbAgSNgQJG4KEDUHChqDrc+yp6dz4qeu33J4nn0z3bWrr/rfnw1vrPHnq/TqxIUjYECRsCBI2BAkbgoQNQcKGoOtz7LfNCadzxdvf927NaafrnP7c2+9xup7pezyZ3ud0/fQ+tzmxIUjYECRsCBI2BAkbgoQNQcKGoOtz7C3TOerWXHH6c0+21jO9z9Z8e3qf6fW3921quv7pHP42JzYECRuChA1BwoYgYUOQsCFI2BD0c3v+9pW563Qfps91snWfLbfXM73/1jx5ep+TrX/XMP19m3JiQ5CwIUjYECRsCBI2BAkbgoQNQa/7HntrTnhye344dft5p6b7M50PT593az1b95k+71Oc2BAkbAgSNgQJG4KEDUHChiBhQ9Dr5ti3Tb8HPpnORU+21rNlOqfd2ofpfabrnF6/ZfpcW5zYECRsCBI2BAkbgoQNQcKGIGFD0PW/K34ynSvengduzZOnz3Wy9d3y9Lm21v8V09+r6X4+xYkNQcKGIGFDkLAhSNgQJGwIEjYEXZ9jv23utzWnnc6ZT27f52T6XqbXb5m+r6f2c2uftzixIUjYECRsCBI2BAkbgoQNQcKGoMf+rvh0Lnr7+i2356jTue70+qmt93Ky9b309P7TfZuu8zYnNgQJG4KEDUHChiBhQ5CwIUjYEPTYHPu22/Pkqemc8/Z8eGq6/qnp/bf256n73ObEhiBhQ5CwIUjYECRsCBI2BAkbgq7/XfGT29+7TueTt9e59bxP3WfL1r8vOLl9/62fO53bTzmxIUjYECRsCBI2BAkbgoQNQcKGoOtz7K158sl0rnvbdI56e565tf/TfZ7uw5bpfm4919s4sSFI2BAkbAgSNgQJG4KEDUHChqDX/V3xrbnr1jzzqfuc3J67bu3/9D5b10/vc3vePl3PFic2BAkbgoQNQcKGIGFDkLAhSNgQ9JnvsafzwK157/Q+U1tz8qnpzz3Z2p+t9UxN1z+dez/1XE5sCBI2BAkbgoQNQcKGIGFDkLAh6HXfY5/cnh9O55lfcXuOevu9nEz/XcPUU8+1xYkNQcKGIGFDkLAhSNgQJGwIEjYEZb/HPtmaV2/Nh7fmsdP7TK+/beu93Lb13m9zYkOQsCFI2BAkbAgSNgQJG4KEDUHX59hfN52vbn3HuzVnnt5n63lPttazNU++vZ7p/bc4sSFI2BAkbAgSNgQJG4KEDUHChqDrf1d8Ohd9ymkuOp1LT593a865dZ+T6T5M58zTfTu5vQ9v+7knTmwIEjYECRuChA1BwoYgYUOQsCHo+hz7ZDrn3DKdl06vnz7X9P7T/ZzOdafrn863b5uu/2TrvTzFiQ1BwoYgYUOQsCFI2BAkbAgSNgQ9Nsc+2Zofbs0zt0znydPrT6b7sPVzb69n6/dk6m37eeLEhiBhQ5CwIUjYECRsCBI2BAkbgl43x/662/PVrftP/476ydZ6Tqbfe2/Nmadu78OUExuChA1BwoYgYUOQsCFI2BAkbAgyx142nbve/v75ZGvuOp0bT03XOb1++r5Obu/DlBMbgoQNQcKGIGFDkLAhSNgQJGwIet0c+23zwKfWc3seuzW/fWqdW6brf+rfHUw5sSFI2BAkbAgSNgQJG4KEDUHChqDH5tjT+eFTpnPLp64/2ZpXT03n/9N1Tq+f7s/U9L3f5sSGIGFDkLAhSNgQJGwIEjYECRuCfqbzRuD9nNgQJGwIEjYECRuChA1BwoYgYUOQsCFI2BAkbAgSNgQJG4KEDUHChiBhQ5CwIUjYECRsCBI2BAkbgoQNQcKGIGFDkLAhSNgQJGwIEjYECRuChA1BwoYgYUPQf7ccGqqyOMQIAAAAAElFTkSuQmCC" alt="QR code that opens the Chronological order" width="140" height="140"><figcaption>Opens the <b>Chronological</b> Bible</figcaption></figure>
+      </div>
+      <p class="qrmsg noprint" id="qrMsg"></p>
+    </div>
   </div>
-  <details><summary>Words not in step with the voice?</summary>
-    <div class="bar"><button id="earlier" type="button">Highlight sooner</button><button id="later" type="button">Highlight later</button><span id="shiftNote"></span></div>
-  </details>
-  <p id="status" role="status">Loading…</p>
-</div></div>
-<main><div class="wrap">
-  <div id="text"></div>
-  <p id="credit"></p>
-</div></main>
+  <main><div class="page" id="page"><p class="loading">Opening the text…</p></div></main>
+
+  <div class="player" role="region" aria-label="Read aloud">
+    <div class="prow">
+      <div id="ytbox"><div id="ytplayer"></div></div>
+      <div class="transport">
+        <button id="play" class="play">&#9654; Play</button>
+        <button id="backBtn" title="Go back one verse">&#9664; Back</button>
+        <button id="stop" title="Stop">&#9632; Stop</button>
+        <button id="saveBtn2" class="save2" title="Save your highlights, progress and place">Save</button>
+        <button id="psetBtn" class="psetbtn" aria-expanded="false" aria-controls="pset" title="Speed and timing">Settings</button>
+      </div>
+      <span class="status micnote" id="listenNote"></span>
+      <span class="now" id="now"></span>
+      <div class="pset" id="pset">
+      <div class="field"><label for="ytRate">Speed</label><select id="ytRate"><option value="0.75">Slower (0.75×)</option><option value="1" selected>Normal</option><option value="1.25">Faster (1.25×)</option><option value="1.5">Fast (1.5×)</option></select></div>
+      <div class="field"><label>Words not in step with the voice?</label><div class="range"><button id="ytSooner" type="button">Highlight sooner</button><button id="ytLater" type="button">Highlight later</button><output id="ytShiftOut" style="width:auto"></output></div></div>
+      <label class="check"><input id="ytSmall" type="checkbox"> Small video</label>
+      <div hidden>
+      <div class="field voice"><label for="voice">Voice</label><select id="voice"></select></div>
+      <details class="cmdlist" id="voiceSampler"><summary>&#127911; Try all free voices</summary><p class="say">Tap <b>Try</b> to switch to a voice and hear a short sample. The voice you try last is the one that reads. Each voice downloads once (about 20&ndash;60 MB), so Wi-Fi is best.</p><ul id="vsItems"></ul></details>
+      <div class="field"><label for="rate">Speed</label><div class="range"><button id="rateDown" type="button" aria-label="A little slower" title="A little slower">&minus;</button><input id="rate" type="range" min="0.5" max="1.2" step="0.01" value="0.95"><button id="rateUp" type="button" aria-label="A little faster" title="A little faster">+</button><output id="rateOut">0.95×</output></div></div>
+      <div class="field"><label for="pitch">Pitch</label><div class="range"><input id="pitch" type="range" min="0.5" max="1.5" step="0.05" value="1"><output id="pitchOut">1.00</output></div></div>
+      </div>
+      <label class="check"><input id="cont" type="checkbox" checked> Keep reading into next chapter</label>
+      <div hidden>
+      <label class="check"><input id="allv" type="checkbox"> Show all languages</label>
+      <label class="check"><input id="listen" type="checkbox"> &#127908; Hands-free voice commands</label>
+      <details class="cmdlist" id="nameList"><summary>&#128264; Name pronunciations (listen, fix and compare)</summary><p class="say">Each name has four parts. <b>1</b> is how it is spelled in the Bible, which never changes on the page. <b>2</b> is the spelling the voice reads now. <b>3</b> is a box to try a new spelling: hear it, then save it to 2. <b>4</b> is your own recorded sample to compare against. Uses the voice picked above. Your changes and samples are kept on this device.</p><div class="nmtools"><input id="nmFind" type="search" placeholder="Find a name" aria-label="Find a name"><input id="nmNew" type="text" placeholder="Add a name or word" aria-label="Add a name or word" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="nmAdd" type="button">Add</button><button id="nmCopy" type="button">Copy my changes</button></div><p class="say" id="nmNote" role="status"></p><textarea id="nmOut" hidden readonly rows="4" aria-label="My changes"></textarea><div id="nameItems" class="nmgrid"></div></details>
+      <details class="cmdlist" id="cmdList"><summary>&#127908; Voice command list</summary><ul id="cmdItems"></ul></details>
+      </div>
+      <p class="say" id="ytCredit" style="flex:1 1 100%;margin:0"></p>
+      </div>
+    </div>
+    <p class="msg"><span id="editStatus" class="status"></span></p>
+    <p class="msg" id="msg">Tip: tap any verse to hear the reading from there.</p>
+  </div>
+</div>
+
 <script>
-{
+const BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
 const $ = id => document.getElementById(id);
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const BOOK = (new URLSearchParams(location.search).get('book') || 'genesis').replace(/[^a-z0-9-]/gi, '').toLowerCase();
-const KEY = 'follow-' + BOOK;
-let data = null, T = [], els = [], player = null, ready = false, cur = -1, follow = load('follow-on', true), shift = load(KEY + '-shift', 0), lastSave = 0, userScroll = 0;
+let V = [];            // [book, chap, verse, text]
+let idx = {};          // "b:c" -> [start, end)
+let chapCount = [];
+const ORDER = [];   // chapters in chronological reading order, as 'book:chapter'
+(function(){ try{ const q=new URLSearchParams(location.search).get('order'); if(q==='std'||q==='chrono') store('bible-mode',q); }catch(e){} })();
+const MODE = (load('bible-mode')==='std') ? 'std' : 'chrono';   // which Bible order is showing
+const KEY = name => (MODE==='std' ? {pos:'kjv-pos',progress:'bible-progress',edits:'bible-edits'} : {pos:'chrono-pos',progress:'chrono-progress',edits:'chrono-edits'})[name];
+const CHRONO_ORDER = ["1:1", "1:2", "1:3", "1:4", "1:5", "1:6", "1:7", "1:8", "1:9", "1:10", "1:11", "18:1", "18:2", "18:3", "18:4", "18:5", "18:6", "18:7", "18:8", "18:9", "18:10", "18:11", "18:12", "18:13", "18:14", "18:15", "18:16", "18:17", "18:18", "18:19", "18:20", "18:21", "18:22", "18:23", "18:24", "18:25", "18:26", "18:27", "18:28", "18:29", "18:30", "18:31", "18:32", "18:33", "18:34", "18:35", "18:36", "18:37", "18:38", "18:39", "18:40", "18:41", "18:42", "1:12", "1:13", "1:14", "1:15", "1:16", "1:17", "1:18", "1:19", "1:20", "1:21", "1:22", "1:23", "1:24", "1:25", "1:26", "1:27", "1:28", "1:29", "1:30", "1:31", "1:32", "1:33", "1:34", "1:35", "1:36", "1:37", "1:38", "1:39", "1:40", "1:41", "1:42", "1:43", "1:44", "1:45", "1:46", "1:47", "1:48", "1:49", "1:50", "2:1", "2:2", "2:3", "2:4", "2:5", "2:6", "2:7", "2:8", "2:9", "2:10", "2:11", "2:12", "2:13", "2:14", "2:15", "2:16", "2:17", "2:18", "2:19", "2:20", "2:21", "2:22", "2:23", "2:24", "2:25", "2:26", "2:27", "2:28", "2:29", "2:30", "2:31", "2:32", "2:33", "2:34", "2:35", "2:36", "2:37", "2:38", "2:39", "2:40", "3:1", "3:2", "3:3", "3:4", "3:5", "3:6", "3:7", "3:8", "3:9", "3:10", "3:11", "3:12", "3:13", "3:14", "3:15", "3:16", "3:17", "3:18", "3:19", "3:20", "3:21", "3:22", "3:23", "3:24", "3:25", "3:26", "3:27", "4:1", "4:2", "4:3", "4:4", "4:5", "4:6", "4:7", "4:8", "4:9", "4:10", "4:11", "4:12", "4:13", "4:14", "4:15", "4:16", "4:17", "4:18", "4:19", "4:20", "4:21", "4:22", "4:23", "4:24", "4:25", "4:26", "4:27", "4:28", "4:29", "4:30", "4:31", "4:32", "4:33", "4:34", "4:35", "4:36", "5:1", "5:2", "5:3", "5:4", "5:5", "5:6", "5:7", "5:8", "5:9", "5:10", "5:11", "5:12", "5:13", "5:14", "5:15", "5:16", "5:17", "5:18", "5:19", "5:20", "5:21", "5:22", "5:23", "5:24", "5:25", "5:26", "5:27", "5:28", "5:29", "5:30", "5:31", "5:32", "5:33", "5:34", "19:90", "6:1", "6:2", "6:3", "6:4", "6:5", "6:6", "6:7", "6:8", "6:9", "6:10", "6:11", "6:12", "6:13", "6:14", "6:15", "6:16", "6:17", "6:18", "6:19", "6:20", "6:21", "6:22", "6:23", "6:24", "7:1", "7:2", "7:3", "7:4", "7:5", "7:6", "7:7", "7:8", "7:9", "7:10", "7:11", "7:12", "7:13", "7:14", "7:15", "7:16", "7:17", "7:18", "7:19", "7:20", "7:21", "8:1", "8:2", "8:3", "8:4", "9:1", "9:2", "9:3", "9:4", "9:5", "9:6", "9:7", "9:8", "9:9", "9:10", "9:11", "9:12", "9:13", "9:14", "9:15", "9:16", "9:17", "9:18", "9:19", "19:59", "9:20", "9:21", "19:34", "19:56", "9:22", "19:52", "19:57", "19:142", "9:23", "19:54", "9:24", "9:25", "9:26", "9:27", "9:28", "9:29", "9:30", "9:31", "13:10", "10:1", "10:2", "10:3", "10:4", "13:1", "13:2", "13:3", "13:4", "13:5", "13:6", "13:7", "13:8", "13:9", "10:5", "13:11", "13:12", "10:6", "13:13", "13:14", "13:15", "13:16", "19:24", "19:68", "19:96", "19:105", "19:106", "10:7", "13:17", "10:8", "10:9", "10:10", "13:18", "13:19", "13:20", "19:60", "10:11", "10:12", "19:51", "19:32", "10:13", "10:14", "10:15", "19:3", "10:16", "10:17", "10:18", "10:19", "10:20", "10:21", "10:22", "10:23", "19:18", "10:24", "13:21", "13:22", "13:23", "13:24", "13:25", "13:26", "13:27", "13:28", "13:29", "19:30", "19:1", "19:2", "19:4", "19:5", "19:6", "19:7", "19:8", "19:9", "19:10", "19:11", "19:12", "19:13", "19:14", "19:15", "19:16", "19:17", "19:19", "19:20", "19:21", "19:22", "19:23", "19:25", "19:26", "19:27", "19:28", "19:29", "19:31", "19:33", "19:35", "19:36", "19:37", "19:38", "19:39", "19:40", "19:41", "19:42", "19:43", "19:44", "19:45", "19:46", "19:47", "19:48", "19:49", "19:50", "19:53", "19:55", "19:58", "19:61", "19:62", "19:63", "19:64", "19:65", "19:66", "19:67", "19:69", "19:70", "19:71", "19:73", "19:74", "19:75", "19:76", "19:77", "19:78", "19:79", "19:80", "19:81", "19:82", "19:83", "19:84", "19:85", "19:86", "19:87", "19:88", "19:89", "19:91", "19:92", "19:93", "19:94", "19:95", "19:97", "19:98", "19:99", "19:100", "19:101", "19:102", "19:103", "19:104", "19:107", "19:108", "19:109", "19:110", "19:111", "19:112", "19:113", "19:114", "19:115", "19:116", "19:117", "19:118", "19:119", "19:120", "19:121", "19:122", "19:123", "19:124", "19:125", "19:128", "19:129", "19:130", "19:131", "19:132", "19:133", "19:134", "19:135", "19:136", "19:138", "19:139", "19:140", "19:141", "19:143", "19:144", "19:145", "19:146", "19:147", "19:148", "19:149", "19:150", "11:1", "11:2", "11:3", "11:4", "14:1", "20:1", "20:2", "20:3", "20:4", "20:5", "20:6", "20:7", "20:8", "20:9", "20:10", "20:11", "20:12", "20:13", "20:14", "20:15", "20:16", "20:17", "20:18", "20:19", "20:20", "20:21", "20:22", "20:23", "20:24", "20:25", "20:26", "20:27", "20:28", "20:29", "20:30", "20:31", "11:5", "11:6", "11:7", "11:8", "14:2", "14:3", "14:4", "14:5", "14:6", "14:7", "19:72", "19:127", "11:9", "11:10", "14:8", "14:9", "22:1", "22:2", "22:3", "22:4", "22:5", "22:6", "22:7", "22:8", "11:11", "21:1", "21:2", "21:3", "21:4", "21:5", "21:6", "21:7", "21:8", "21:9", "21:10", "21:11", "21:12", "11:12", "11:13", "11:14", "14:10", "14:11", "14:12", "11:15", "14:13", "14:14", "14:15", "14:16", "11:16", "11:17", "11:18", "11:19", "11:20", "11:21", "11:22", "14:17", "14:18", "14:19", "14:20", "12:1", "12:2", "12:3", "12:4", "12:5", "12:6", "12:7", "12:8", "14:21", "31:1", "12:9", "12:10", "12:11", "12:12", "14:22", "14:23", "14:24", "29:1", "29:2", "29:3", "12:13", "12:14", "14:25", "32:1", "32:2", "32:3", "32:4", "30:1", "30:2", "30:3", "30:4", "30:5", "30:6", "30:7", "30:8", "30:9", "12:15", "14:26", "14:27", "28:1", "28:2", "28:3", "28:4", "28:5", "28:6", "28:7", "28:8", "28:9", "28:10", "28:11", "28:12", "28:13", "28:14", "12:16", "12:17", "14:28", "23:1", "23:2", "23:3", "23:4", "23:5", "23:6", "23:7", "23:8", "23:9", "23:10", "23:11", "23:12", "33:1", "33:2", "33:3", "33:4", "33:5", "33:6", "33:7", "12:18", "14:29", "14:30", "14:31", "12:19", "12:20", "14:32", "23:13", "23:14", "23:15", "23:16", "23:17", "23:18", "23:19", "23:20", "23:21", "23:22", "23:23", "23:24", "23:25", "23:26", "23:27", "23:28", "23:29", "23:30", "23:31", "23:32", "23:33", "23:34", "23:35", "23:36", "23:37", "23:38", "23:39", "23:40", "23:41", "23:42", "23:43", "23:44", "23:45", "23:46", "23:47", "23:48", "23:49", "23:50", "23:51", "23:52", "23:53", "23:54", "23:55", "23:56", "23:57", "23:58", "23:59", "23:60", "23:61", "23:62", "23:63", "23:64", "23:65", "23:66", "12:21", "14:33", "34:1", "34:2", "34:3", "12:22", "12:23", "14:34", "14:35", "36:1", "36:2", "36:3", "35:1", "35:2", "35:3", "24:1", "24:2", "24:3", "24:4", "24:5", "24:6", "24:7", "24:8", "24:9", "24:10", "24:11", "24:12", "24:13", "24:14", "24:15", "24:16", "24:17", "24:18", "24:19", "24:20", "24:21", "24:22", "24:23", "24:24", "24:25", "24:26", "24:27", "24:28", "24:29", "24:30", "24:31", "24:32", "24:33", "24:34", "24:35", "24:36", "24:37", "24:38", "24:39", "27:1", "27:2", "27:3", "27:4", "26:1", "26:2", "26:3", "26:4", "26:5", "26:6", "26:7", "26:8", "26:9", "26:10", "26:11", "26:12", "26:13", "26:14", "26:15", "26:16", "26:17", "26:18", "26:19", "26:20", "26:21", "26:22", "26:23", "26:24", "12:24", "12:25", "14:36", "24:40", "24:41", "24:42", "24:43", "24:44", "24:45", "24:46", "24:47", "24:48", "24:49", "24:50", "24:51", "24:52", "25:1", "25:2", "25:3", "25:4", "25:5", "19:137", "26:25", "26:26", "26:27", "26:28", "26:29", "26:30", "26:31", "26:32", "26:33", "26:34", "26:35", "26:36", "26:37", "26:38", "26:39", "26:40", "26:41", "26:42", "26:43", "26:44", "26:45", "26:46", "26:47", "26:48", "27:5", "27:6", "27:7", "27:8", "27:9", "27:10", "27:11", "27:12", "15:1", "15:2", "15:3", "15:4", "19:126", "37:1", "37:2", "38:1", "38:2", "38:3", "38:4", "38:5", "38:6", "38:7", "38:8", "38:9", "38:10", "38:11", "38:12", "38:13", "38:14", "15:5", "15:6", "17:1", "17:2", "17:3", "17:4", "17:5", "17:6", "17:7", "17:8", "17:9", "17:10", "15:7", "15:8", "15:9", "15:10", "16:1", "16:2", "16:3", "16:4", "16:5", "16:6", "16:7", "16:8", "16:9", "16:10", "16:11", "16:12", "16:13", "39:1", "39:2", "39:3", "39:4", "42:1", "42:2", "40:1", "40:2", "41:1", "40:3", "40:4", "42:3", "42:4", "43:1", "43:2", "43:3", "43:4", "41:2", "41:3", "40:5", "40:6", "40:7", "42:5", "42:6", "43:5", "40:8", "40:9", "40:10", "40:11", "40:12", "41:4", "41:5", "42:7", "42:8", "40:13", "40:14", "40:15", "41:6", "41:7", "42:9", "43:6", "40:16", "40:17", "40:18", "41:8", "41:9", "43:7", "43:8", "43:9", "43:10", "42:10", "42:11", "42:12", "42:13", "42:14", "42:15", "42:16", "42:17", "42:18", "43:11", "40:19", "40:20", "41:10", "42:19", "40:21", "40:22", "40:23", "40:24", "40:25", "41:11", "41:12", "41:13", "42:20", "42:21", "43:12", "40:26", "41:14", "42:22", "43:13", "43:14", "43:15", "43:16", "43:17", "40:27", "41:15", "42:23", "43:18", "43:19", "40:28", "41:16", "42:24", "43:20", "43:21", "44:1", "44:2", "44:3", "44:4", "44:5", "44:6", "44:7", "44:8", "44:9", "44:10", "44:11", "44:12", "44:13", "44:14", "59:1", "59:2", "59:3", "59:4", "59:5", "48:1", "48:2", "48:3", "48:4", "48:5", "48:6", "44:15", "44:16", "44:17", "44:18", "52:1", "52:2", "52:3", "52:4", "52:5", "53:1", "53:2", "53:3", "44:19", "46:1", "46:2", "46:3", "46:4", "46:5", "46:6", "46:7", "46:8", "46:9", "46:10", "46:11", "46:12", "46:13", "46:14", "46:15", "46:16", "47:1", "47:2", "47:3", "47:4", "47:5", "47:6", "47:7", "47:8", "47:9", "47:10", "47:11", "47:12", "47:13", "45:1", "45:2", "45:3", "45:4", "45:5", "45:6", "45:7", "45:8", "45:9", "45:10", "45:11", "45:12", "45:13", "45:14", "45:15", "45:16", "44:20", "44:21", "44:22", "44:23", "44:24", "44:25", "44:26", "44:27", "44:28", "51:1", "51:2", "51:3", "51:4", "57:1", "49:1", "49:2", "49:3", "49:4", "49:5", "49:6", "50:1", "50:2", "50:3", "50:4", "54:1", "54:2", "54:3", "54:4", "54:5", "54:6", "56:1", "56:2", "56:3", "60:1", "60:2", "60:3", "60:4", "60:5", "58:1", "58:2", "58:3", "58:4", "58:5", "58:6", "58:7", "58:8", "58:9", "58:10", "58:11", "58:12", "58:13", "55:1", "55:2", "55:3", "55:4", "61:1", "61:2", "61:3", "65:1", "62:1", "62:2", "62:3", "62:4", "62:5", "63:1", "64:1", "66:1", "66:2", "66:3", "66:4", "66:5", "66:6", "66:7", "66:8", "66:9", "66:10", "66:11", "66:12", "66:13", "66:14", "66:15", "66:16", "66:17", "66:18", "66:19", "66:20", "66:21", "66:22"];
+const DAYS_STD = [0, 80, 184, 299, 398, 496, 592, 693, 774, 874, 961, 1041, 1120, 1196, 1291, 1387, 1474, 1555, 1633, 1711, 1778, 1868, 1948, 2027, 2114, 2196, 2273, 2337, 2421, 2497, 2567, 2665, 2763, 2831, 2880, 2954, 3045, 3112, 3202, 3282, 3370, 3447, 3525, 3605, 3693, 3793, 3851, 3940, 4025, 4109, 4195, 4258, 4341, 4417, 4490, 4578, 4649, 4719, 4817, 4893, 4976, 5054, 5138, 5209, 5273, 5343, 5407, 5471, 5548, 5612, 5680, 5759, 5840, 5911, 5977, 6038, 6108, 6188, 6294, 6382, 6461, 6546, 6624, 6695, 6755, 6830, 6910, 6981, 7055, 7128, 7213, 7298, 7353, 7419, 7486, 7561, 7619, 7707, 7788, 7862, 7931, 8010, 8082, 8158, 8241, 8318, 8390, 8450, 8512, 8581, 8693, 8771, 8845, 8935, 8986, 9052, 9109, 9185, 9250, 9318, 9388, 9452, 9534, 9604, 9675, 9757, 9830, 9897, 9964, 10025, 10099, 10166, 10223, 10307, 10429, 10536, 10660, 10761, 10864, 10935, 11016, 11110, 11195, 11269, 11325, 11396, 11476, 11543, 11625, 11678, 11733, 11792, 11855, 11909, 11967, 12028, 12135, 12202, 12297, 12360, 12421, 12512, 12589, 12672, 12725, 12780, 12835, 12905, 13030, 13154, 13298, 13420, 13558, 13684, 13835, 13958, 14075, 14192, 14320, 14439, 14556, 14669, 14780, 14894, 15001, 15114, 15242, 15379, 15491, 15607, 15756, 15899, 16082, 16170, 16294, 16434, 16576, 16720, 16841, 16985, 17114, 17252, 17360, 17459, 17538, 17641, 17734, 17808, 17885, 17961, 18036, 18119, 18194, 18260, 18331, 18413, 18481, 18562, 18637, 18712, 18787, 18855, 18923, 19003, 19090, 19176, 19250, 19316, 19385, 19455, 19525, 19597, 19668, 19732, 19802, 19875, 19942, 19998, 20046, 20128, 20213, 20277, 20333, 20443, 20530, 20605, 20681, 20755, 20826, 20896, 20977, 21057, 21122, 21184, 21249, 21314, 21398, 21478, 21553, 21631, 21680, 21759, 21838, 21906, 21962, 22016, 22082, 22153, 22226, 22312, 22380, 22465, 22532, 22609, 22685, 22769, 22841, 22923, 23000, 23069, 23139, 23235, 23346, 23460, 23540, 23634, 23728, 23827, 23919, 24009, 24130, 24216, 24324, 24408, 24501, 24589, 24674, 24755, 24874, 24974, 25064, 25147, 25246, 25364, 25460, 25554, 25652, 25732, 25827, 25936, 26045, 26157, 26258, 26382, 26482, 26581, 26700, 26786, 26868, 26950, 27023, 27102, 27177, 27260, 27363, 27443, 27524, 27627, 27705, 27770, 27856, 27931, 28023, 28117, 28210, 28304, 28395, 28488, 28568, 28679, 28777, 28878, 28972, 29058, 29163, 29273, 29392, 29495, 29591, 29697, 29789, 29893, 29996, 30093, 30173, 30267, 30375, 30466, 30551, 30646, 30718, 30794, 30873, 30947, 31018], DAYS_CHR = [0, 80, 184, 299, 408, 538, 668, 785, 897, 1018, 1150, 1294, 1407, 1495, 1566, 1662, 1763, 1844, 1944, 2031, 2111, 2190, 2266, 2361, 2457, 2544, 2625, 2703, 2781, 2848, 2938, 3018, 3097, 3184, 3266, 3343, 3407, 3491, 3567, 3637, 3735, 3833, 3901, 3950, 4024, 4115, 4182, 4272, 4352, 4440, 4517, 4595, 4675, 4763, 4863, 4921, 5010, 5095, 5179, 5265, 5328, 5411, 5487, 5560, 5648, 5719, 5789, 5887, 5963, 6046, 6124, 6208, 6279, 6343, 6413, 6477, 6541, 6618, 6682, 6750, 6829, 6922, 6998, 7064, 7125, 7195, 7275, 7381, 7469, 7548, 7633, 7711, 7782, 7842, 7917, 7997, 8068, 8142, 8215, 8300, 8385, 8457, 8533, 8596, 8683, 8764, 8835, 8927, 9006, 9079, 9152, 9237, 9308, 9429, 9522, 9643, 9752, 9839, 9922, 10023, 10145, 10203, 10278, 10366, 10438, 10506, 10568, 10637, 10749, 10854, 10936, 11033, 11102, 11215, 11334, 11454, 11569, 11669, 11783, 11897, 12014, 12142, 12279, 12392, 12533, 12676, 12876, 12989, 13102, 13204, 13278, 13384, 13531, 13648, 13769, 13913, 14042, 14153, 14262, 14351, 14417, 14488, 14552, 14634, 14717, 14800, 14887, 14986, 15065, 15132, 15205, 15277, 15359, 15429, 15493, 15575, 15639, 15694, 15746, 15817, 15870, 15940, 16013, 16067, 16135, 16213, 16287, 16364, 16435, 16502, 16573, 16665, 16751, 16819, 16904, 16994, 17071, 17140, 17213, 17276, 17334, 17410, 17486, 17559, 17633, 17699, 17761, 17834, 17902, 17987, 18068, 18144, 18222, 18303, 18379, 18454, 18526, 18583, 18643, 18713, 18808, 18895, 18981, 19055, 19121, 19190, 19260, 19330, 19402, 19473, 19537, 19607, 19680, 19747, 19817, 19884, 19949, 20024, 20100, 20174, 20245, 20315, 20396, 20476, 20553, 20610, 20675, 20762, 20847, 20911, 20967, 21055, 21146, 21208, 21273, 21338, 21422, 21502, 21577, 21655, 21727, 21793, 21849, 21924, 21982, 22076, 22144, 22228, 22311, 22372, 22439, 22499, 22561, 22640, 22715, 22789, 22881, 22937, 23059, 23121, 23225, 23325, 23412, 23494, 23606, 23688, 23771, 23873, 23969, 24083, 24163, 24247, 24353, 24447, 24542, 24641, 24740, 24840, 24943, 25043, 25127, 25240, 25342, 25453, 25540, 25626, 25720, 25805, 25902, 25979, 26101, 26226, 26298, 26407, 26498, 26590, 26693, 26775, 26868, 26950, 27023, 27117, 27217, 27308, 27415, 27514, 27596, 27700, 27781, 27853, 27961, 28051, 28144, 28224, 28335, 28433, 28534, 28628, 28714, 28806, 28900, 28993, 29087, 29185, 29255, 29344, 29420, 29503, 29616, 29726, 29830, 29943, 30039, 30126, 30223, 30303, 30397, 30501, 30576, 30671, 30747, 30811, 30873, 30947, 31018];
+const DAYS = MODE==='std' ? DAYS_STD : DAYS_CHR; // index of first verse of each day
+const DAYSET = new Set(DAYS);
+let dayOf = [];      // verse index -> day number (1-365)
+let EDITS = {};  // "b-c-v" -> text
+let editing=false, db=null, dl=null, canWrite=true;
+const key = i => V[i][0]+"-"+V[i][1]+"-"+V[i][2];
+const txt = i => (EDITS[key(i)] ?? V[i][3]);    // per book
+let cur = {b:1, c:1};
+let reading = false, paused = false, pos = 0, list = [];
+const synth = {get speaking(){ return reading && !paused && ytI>=0; }, pending:false, cancel(){ ytPause(); }, getVoices(){ return []; }, speak(){}, onvoiceschanged:null};   /* stands in for the device voice: the reading comes from YouTube */
+if(synth){ const _cancel=synth.cancel.bind(synth); try{ synth.cancel=()=>{ try{ piperStop(); }catch(e){} _cancel(); }; }catch(e){} }
 
-function fmt(s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
-function setTop() { document.documentElement.style.setProperty('--top', ($('top').offsetHeight + 12) + 'px'); }
+function store(k, v){ try{ localStorage.setItem('fab:'+k, v) }catch(e){} }
+function load(k){ try{ return localStorage.getItem('fab:'+k) }catch(e){ return null } }
 
-function build() {
-  document.title = data.name + ' · Follow-Along Bible'; $('title').textContent = data.name + ' · King James Version';
-  const box = $('text'), sel = $('chap'); let n = 0;
-  data.chapters.forEach((ch, c) => {
-    const h = document.createElement('h2'); h.textContent = data.name + ' ' + (c + 1); h.id = 'c' + (c + 1); box.append(h);
-    const o = document.createElement('option'); o.value = c + 1; o.textContent = 'Chapter ' + (c + 1); sel.append(o);
-    ch.forEach((txt, v) => {
-      const s = document.createElement('span'); s.className = 'v'; s.dataset.i = n; s.tabIndex = 0; s.setAttribute('role', 'button');
-      const sup = document.createElement('sup'); sup.textContent = v + 1; s.append(sup, txt);
-      box.append(s); els.push(s); T.push({t: data.times[c][v] / 10, c: c + 1, v: v + 1}); n++;
-    });
+async function boot(){
+  const b64 = (await (await fetch('bible-data.txt',{cache:'force-cache'})).text()).trim();
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  let lines = txt.split('\n');            // standard order, Genesis 1:1 to Revelation 22:21
+  if(MODE==='chrono'){                    // regroup whole chapters into time order
+    const byCh={}; for(const l of lines){ const t=l.indexOf('\t'), u=l.indexOf('\t',t+1); const k=l.slice(0,t)+':'+l.slice(t+1,u); (byCh[k]||(byCh[k]=[])).push(l); }
+    lines=[]; for(const k of CHRONO_ORDER) lines.push(...byCh[k]);
+  }
+  for (let i=0;i<lines.length;i++){
+    const p = lines[i].split('\t'); const b=+p[0], c=+p[1];
+    V.push([b,c,+p[2],p[3]]);
+    const k=b+':'+c; if(!idx[k]){ idx[k]=[i,i+1]; ORDER.push(k); } else idx[k][1]=i+1;
+    chapCount[b] = Math.max(chapCount[b]||0, c);
+  }
+  for(let d=0,i=0;i<V.length;i++){ while(d+1<DAYS.length && i>=DAYS[d+1]) d++; dayOf[i]=d+1; }
+  const ds=$('day');
+  DAYS.forEach((st,d)=>{ const en=(d+1<DAYS.length?DAYS[d+1]:V.length)-1; ds.appendChild(new Option('Day '+(d+1)+' · '+rangeLabel(st,en), d+1)); });
+  const bs=$('book');
+  const og=document.createElement('optgroup'); og.label='Old Testament';
+  const ng=document.createElement('optgroup'); ng.label='New Testament';
+  BOOKS.forEach((n,i)=>{ const o=new Option(n,i+1); (i<39?og:ng).appendChild(o); });
+  bs.append(og,ng);
+  try{ const s=JSON.parse(load(KEY('pos'))||'null'); if(s&&idx[s.b+':'+s.c]) cur=s; }catch(e){}
+  const r=load('kjv-rate'); if(r){ $('rate').value=Math.min(1.2,Math.max(0.5,+r||0.95)).toFixed(2); store('kjv-rate',$('rate').value); }
+  const pt=load('kjv-pitch'); if(pt){ $('pitch').value=pt; }
+  $('allv').checked = load('kjv-allv')==='1';
+  showRate();
+  const h=location.hash.slice(1); if(h) jumpRef(h.replace(/_/g,' ').replace(/\./g,':'), true);
+  render();
+  initStore();
+  initProgress();
+}
+
+function rangeLabel(s,e){   // e.g. "Job 1–5" or "2 Samuel 11–12, Psalms 51, 32"
+  const runs=[]; let i=s;
+  while(i<=e){ const b=V[i][0], c=V[i][1]; const last=runs[runs.length-1];
+    if(last && last.b===b) last.cs.push(c); else runs.push({b,cs:[c]});
+    while(i<=e && V[i][0]===b && V[i][1]===c) i++; }
+  return runs.map(r=>{ const parts=[]; let a=r.cs[0], p=a;
+    for(let k=1;k<=r.cs.length;k++){ const c=r.cs[k]; if(c===p+1){ p=c; continue; } parts.push(a===p?''+a:a+'–'+p); a=p=c; }
+    return BOOKS[r.b-1]+' '+parts.join(', '); }).join(', ');
+}
+/* ---------- reading progress ---------- */
+// log: one entry per day of reading you saved {date, from, to, plan?}; mark: verse index where you start next
+let PROG={start:null, startDay:1, log:[], mark:null}; let progRef=null;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function startDate(){ return PROG.start || ymd(new Date()); }
+const sDay=()=>PROG.startDay||1;
+const planDay=k=>((sDay()-1+k-1)%365)+1;
+function todayK(){ const [y,m,dd]=startDate().split('-').map(Number); const st=new Date(y,m-1,dd), n=new Date(); const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.max(1,Math.round((t-st)/864e5)+1); }
+function todayNum(){ return planDay(Math.min(365,todayK())); }
+function readCount(){ let n=0; for(let k=0;k<READ.length;k++){ let b=READ[k]; while(b){ n+=b&1; b>>=1; } } return n; }
+function doneCount(){ let n=0; for(let d=1;d<=365;d++) if(dayFullyRead(d)) n++; return n; }
+function dayPartial(d){ const [a,b]=dayRange(d); let r=0; for(let i=a;i<b;i++) r+=isRead(i); return r/(b-a); }
+function stats(){ const n=doneCount(), k=todayK(); return {n, pct:readCount()/V.length, k, behind:PROG.start?Math.max(0,(k-1)-n):0}; }
+const refOf=i=>BOOKS[V[i][0]-1]+' '+V[i][1]+':'+V[i][2];
+function spanLabel(a,b){ const A=V[a],B=V[b]; if(A[0]===B[0]) return A[1]===B[1]? refOf(a)+'–'+B[2] : refOf(a)+' – '+B[1]+':'+B[2]; return refOf(a)+' – '+refOf(b); }
+function ringHTML(d,size){ const r=size/2-3, c=2*Math.PI*r, rc=r-6;
+  return `<button class="ring" data-day="${d}" aria-label="Mark Day ${d} as read" aria-pressed="false"><svg viewBox="0 0 ${size} ${size}"><circle class="track" cx="${size/2}" cy="${size/2}" r="${r}"/><circle class="bar" cx="${size/2}" cy="${size/2}" r="${r}" stroke-dasharray="0 ${c}" data-c="${c}"/><circle class="core" cx="${size/2}" cy="${size/2}" r="${rc}"/></svg><span class="tick"></span></button>`; }
+function paintRing(el, d, st){
+  const isDone=d!=null && dayFullyRead(d);
+  el.classList.toggle('done',isDone); el.setAttribute('aria-pressed',isDone);
+  const bar=el.querySelector('.bar'), c=+bar.dataset.c; const frac=daysLeft(st.n)/365; bar.setAttribute('stroke-dasharray',(c*frac)+' '+c);
+  el.querySelector('.tick').textContent = d==null ? daysLeft(st.n) : (isDone?'✓':d);
+  el.title = daysLeft(st.n)+' of 365 days left';
+}
+function pctText(p){ const v=p*100; return (v>0&&v<10? v.toFixed(1) : Math.round(v))+'%'; }
+function behindText(st){ return st.behind? `<span class="late">${st.behind} day${st.behind===1?'':'s'} behind</span>` : 'On track'; }
+const daysLeft=n=>Math.max(0,365-n);
+function daysText(n){ const l=daysLeft(n); return '<b>'+l+'</b> of 365 day'+(l===1?'':'s')+' left'; }
+function paintProgress(){
+  const st=stats();
+  document.querySelectorAll('.daybreak .ring').forEach(el=>paintRing(el,+el.dataset.day,st));
+  document.querySelectorAll('.tinfo').forEach(el=>{ const d=+el.dataset.day;
+    el.innerHTML=`${dayFullyRead(d)?'<b>Day '+d+' read</b> · ':''}${daysText(st.n)} · ${pctText(st.pct)} of the Bible · ${behindText(st)}`; });
+  document.querySelectorAll('.startbtn').forEach(el=>{ const nd=+el.dataset.next; el.hidden = PROG.mark===DAYS[nd-1]; });
+  const chip=$('progChip');
+  chip.innerHTML=ringHTML(null,48).replace('<button','<span').replace('</button>','</span>')+`<span>days left · ${st.behind?st.behind+' behind':'on track'}</span>`;
+  paintRing(chip.querySelector('.ring'),null,st);
+  $('planStart').value=startDate();
+  $('planNote').textContent= PROG.start? 'You should finish one daily section per day since this date.' : 'Starts the first day you highlight a reading.';
+  paintGrid(); paintYearbar();
+  paintSession();
+}
+/* read verses: one bit per verse */
+let READ=new Uint8Array(Math.ceil(31102/8)); let dirty=false; let lastSpoken=null;
+const isRead=i=>(READ[i>>3]>>(i&7))&1;
+function setRead(i,on){ if(on) READ[i>>3]|=(1<<(i&7)); else READ[i>>3]&=~(1<<(i&7)); }
+function readB64(){ let s=''; for(let i=0;i<READ.length;i+=8192) s+=String.fromCharCode.apply(null,READ.subarray(i,i+8192)); return btoa(s); }
+function fromB64(b){ const a=new Uint8Array(Math.ceil(31102/8)); if(!b) return a; try{ const s=atob(b); for(let i=0;i<s.length&&i<a.length;i++) a[i]=s.charCodeAt(i); }catch(e){} return a; }
+function dayRange(d){ return [DAYS[d-1], d<365?DAYS[d]:V.length]; }
+function dayFullyRead(d){ const [a,b]=dayRange(d); for(let i=a;i<b;i++) if(!isRead(i)) return false; return true; }
+/* the Save button in the bottom bar mirrors Save progress */
+function syncSave2(){ const a=$('saveBtn'), b=$('saveBtn2'); if(!a||!b) return; b.classList.toggle('dirty',a.classList.contains('dirty')); b.textContent=/Saved/.test(a.textContent)?'Saved ✓':'Save'; }
+function markDirty(){ dirty=true; $('saveBtn').classList.add('dirty'); $('saveBtn').textContent='Save progress'; }
+function markRead(i){
+  lastSpoken=i; paintSession();
+  if(isRead(i)) return;
+  setRead(i,true); markDirty();
+  const el=document.querySelector(`.v[data-i="${i}"]`); if(el) el.classList.add('read');
+  const d=dayOf[i];
+  paintYearbar();
+  if(dayFullyRead(d)){ if(!PROG.start) PROG.start=ymd(new Date()); paintProgress(); saveProg(); $('msg').textContent='Day '+d+' is fully highlighted. '+daysLeft(doneCount())+' days left.'; }
+  else if(i+1===V.length || DAYSET.has(i+1) || V[i+1][1]!==V[i][1]) saveProg();
+}
+/* the verse you are on right now (used to remember your place when you press Save) */
+function curPlace(){ if((reading||paused) && V[pos]) return pos; if(resumeAt!=null) return resumeAt; return lastSpoken; }
+/* auto-save your place as each verse is read. After “start over” the saved place is held
+   until the reading passes it again, so “left off” can take you forward to it. */
+var holdAt=null;
+function autoPlace(i){
+  if(holdAt!=null && i<=holdAt) return;
+  holdAt=null;
+  if(PROG.at===i) return;
+  PROG.at=i; saveProg();
+}
+async function saveProg(manual){
+  if(manual){ const p=curPlace(); if(p!=null) PROG.at=p; holdAt=null; }
+  const doc={v:2, start:PROG.start, startDay:sDay(), log:PROG.log, mark:PROG.mark, at:(PROG.at??null), read:readB64(), yellow:bitsB64(YEL), pos:cur, savedAt:Date.now()};
+  if(progRef){ try{ await progRef.set(doc); }catch(e){ $('msg').textContent='Couldn’t save your progress ('+(e.code||'error')+'). Try Save progress again.'; return false; } }
+  else store(KEY('progress'), JSON.stringify(doc));
+  dirty=false; $('saveBtn').classList.remove('dirty');
+  const t=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  $('savedAt').textContent='Last saved '+t+(progRef?'':' (this browser only)');
+  if(manual){ $('saveBtn').textContent='Saved ✓'; setTimeout(()=>{ if(!dirty) $('saveBtn').textContent='Save progress'; },2000); $('msg').textContent='Progress saved at '+t+'.'; }
+  return true;
+}
+function applyDoc(x){
+  if(!x) return false;
+  if(Array.isArray(x.log)) PROG={start:x.start||null, startDay:x.startDay||1, log:x.log, mark:(x.mark??null)};
+  else if(Array.isArray(x.done)) PROG={start:x.start||null, startDay:x.startDay||1, mark:null, log:x.done.map(d=>{ const [a,b]=dayRange(d); return {date:x.start||ymd(new Date()), from:a, to:b-1, plan:d}; })};
+  else return false;
+  PROG.at = x.at??null;
+  return true;
+}
+/* plan-day circles: mark a whole plan day as one day of reading */
+function toggleDay(d){
+  if(!PROG.start) PROG.start=ymd(new Date());
+  const [a,b]=dayRange(d);
+  if(dayFullyRead(d)){
+    for(let i=a;i<b;i++) setRead(i,false);
+    PROG.log=PROG.log.filter(e=>e.plan!==d);
+  } else {
+    for(let i=a;i<b;i++) setRead(i,true);
+    PROG.log.push({date:ymd(new Date()), from:a, to:b-1, plan:d});
+    if(PROG.mark==null || PROG.mark<b) PROG.mark = b<V.length? b : 0;
+  }
+  paintProgress(); if(onChapter()) render(false); saveProg();
+}
+/* ---------- reading sessions: start anywhere, stop anywhere, 1 day each ---------- */
+let pick=null, pending=null; // pick: 'start' | 'end'
+/* ---------- highlighters: green = read, yellow = marked verse ---------- */
+let hl=null, hlSaveT=null;   // null | 'read' | 'yellow'
+let YEL=new Uint8Array(Math.ceil(31102/8));
+const isYel=i=>(YEL[i>>3]>>(i&7))&1;
+function setYel(i,on){ if(on) YEL[i>>3]|=(1<<(i&7)); else YEL[i>>3]&=~(1<<(i&7)); }
+function bitsB64(A){ let s=''; for(let i=0;i<A.length;i+=8192) s+=String.fromCharCode.apply(null,A.subarray(i,i+8192)); return btoa(s); }
+function hlChanged(){
+  markDirty(); paintProgress();
+  if(hl==='read' && !PROG.start) PROG.start=ymd(new Date());
+  clearTimeout(hlSaveT); hlSaveT=setTimeout(()=>saveProg(),1500);
+}
+function setVerse(i,on){
+  const el=document.querySelector(`.v[data-i="${i}"]`);
+  if(hl==='yellow'){ setYel(i,on); if(el) el.classList.toggle('yel',!!on); }
+  else { setRead(i,on); if(el) el.classList.toggle('read',!!on); }
+}
+const hlIs=i=>hl==='yellow'?isYel(i):isRead(i);
+const hlWord=on=>hl==='yellow'?(on?' in yellow.':' (yellow removed).'):(on?' as read.':'.');
+function hlClick(i){
+  const sel=window.getSelection(); if(sel && !sel.isCollapsed) return;   // drag handled on mouseup
+  const on=!hlIs(i); setVerse(i,on); hlChanged();
+  $('msg').textContent=(on?'Marked ':'Unmarked ')+refOf(i)+hlWord(on);
+}
+function hlSelection(){
+  if(!hl) return;
+  const sel=window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const r=sel.getRangeAt(0); const hits=[...document.querySelectorAll('#page .v')].filter(v=>r.intersectsNode(v));
+  if(!hits.length) return;
+  const idxs=hits.map(v=>+v.dataset.i); const all=idxs.every(hlIs);
+  idxs.forEach(i=>setVerse(i,!all)); sel.removeAllRanges(); hlChanged();
+  $('msg').textContent=(all?'Unmarked ':'Marked ')+(idxs.length===1?refOf(idxs[0]):spanLabel(idxs[0],idxs[idxs.length-1]))+hlWord(!all);
+}
+document.addEventListener('mouseup',()=>setTimeout(hlSelection,0));
+document.addEventListener('touchend',()=>setTimeout(hlSelection,0));
+function setHl(mode){
+  hl = hl===mode ? null : mode;
+  if(hl){ if(editing) $('editBtn').click(); pick=null; pending=null; paintSession(); pauseRead(); }
+  document.body.classList.toggle('hl',!!hl);
+  $('hlBtn').setAttribute('aria-pressed',hl==='read'); $('hlBtn').textContent=hl==='read'?'Done highlighting':'Highlight';
+  $('yelBtn').setAttribute('aria-pressed',hl==='yellow'); $('yelBtn').textContent=hl==='yellow'?'Done marking':'Yellow';
+  $('msg').textContent= hl==='read' ? 'Green highlighter on: tap a verse, or drag across text, to mark it read. Tap again to unmark.'
+    : hl==='yellow' ? 'Yellow highlighter on: tap or drag to mark verses you want to remember. It doesn’t change your reading count. Tap again to remove.'
+    : 'Tip: click any verse to start reading from there.';
+  if(!hl && dirty) saveProg();
+}
+$('hlBtn').onclick=()=>setHl('read');
+$('yelBtn').onclick=()=>setHl('yellow');
+$('yelClear').onclick=()=>{
+  if(!onChapter()){ $('msg').textContent='Open a chapter first.'; return; }
+  const [a,b]=idx[cur.b+':'+cur.c]; const had=[]; for(let i=a;i<b;i++) if(isYel(i)) had.push(i);
+  const place=BOOKS[cur.b-1]+' '+cur.c;
+  if(!had.length){ $('msg').textContent='No yellow verses in '+place+'.'; return; }
+  had.forEach(i=>{ setYel(i,false); const el=document.querySelector(`.v[data-i="${i}"]`); if(el) el.classList.remove('yel'); });
+  markDirty(); saveProg();
+  $('msg').innerHTML=`Cleared yellow from ${had.length} verse${had.length===1?'':'s'} in ${place}. <button id="yelUndo">Undo</button>`;
+  $('yelUndo').onclick=()=>{ had.forEach(i=>{ setYel(i,true); const el=document.querySelector(`.v[data-i="${i}"]`); if(el) el.classList.add('yel'); }); markDirty(); saveProg(); $('msg').textContent='Yellow restored in '+place+'.'; };
+};
+function paintYearbar(){
+  const yb=document.querySelector('.yearbar'); if(!yb) return;
+  const here=+yb.dataset.day, strip=yb.querySelector('.ybstrip');
+  if(!strip.children.length){ let h=''; for(let d=1;d<=365;d++) h+='<i></i>'; strip.innerHTML=h; }
+  let n=0;
+  for(let d=1;d<=365;d++){ const c=strip.children[d-1], p=dayPartial(d), full=p===1; if(full) n++;
+    c.className=(full?'full':p>0?'part':'')+(d===here?' here':''); }
+  const hp=dayPartial(here);
+  yb.querySelector('.ybtext').innerHTML=`Day <b>${here}</b> of 365 · ${hp===1?'<b>this day is read</b>':hp>0?Math.round(hp*100)+'% of this day read':'this day not read yet'} · <b>${n}</b> read · <b>${365-n}</b> days left`;
+  strip.setAttribute('aria-label',`${n} of 365 days read, ${365-n} left. This chapter is in Day ${here}.`);
+}
+function paintGrid(){
+  const g=$('daygrid'); if(!g) return;
+  if(!g.children.length){ let h=''; for(let d=1;d<=365;d++) h+=`<button class="dcell" data-d="${d}" title="Day ${d} · ${planLabel(d)}">${d}</button>`; g.innerHTML=h; g.onclick=e=>{ const c=e.target.closest('.dcell'); if(c) goDay(+c.dataset.d); }; }
+  let n=0; const td=PROG.start?todayNum():null;
+  for(const c of g.children){ const d=+c.dataset.d, p=dayPartial(d); const full=p===1; if(full) n++;
+    c.classList.toggle('full',full); c.classList.toggle('part',p>0&&!full); c.classList.toggle('today',d===td);
+    c.title=`Day ${d} · ${planLabel(d)} · ${full?'done':p>0?Math.round(p*100)+'% highlighted':'not started'}`; }
+  $('gridCount').textContent=`${n} of 365 days done · ${365-n} left`;
+}
+function paintSession(){
+  const bar=$('sessbar'); if(!bar) return;
+  document.body.classList.toggle('picking',!!pick);
+  const m=PROG.mark;
+  let h='';
+  if(pending!=null){
+    const a=m??pending, n=pending-a+1;
+    h=`<span>Save <b>${spanLabel(a,pending)}</b> (${n} verse${n===1?'':'s'}) as read?${sessPreview(a,pending)}</span>
+       <button class="save" id="sessSave">Save reading</button><button id="sessAgain">Pick a different verse</button><button id="sessCancel">Cancel</button>`;
+  } else if(pick==='end'){
+    h=`<span><b>Click the last verse you read.</b></span>${lastSpoken!=null && (m==null||lastSpoken>=m)?`<button id="sessLast">Use ${refOf(lastSpoken)} (last read aloud)</button>`:''}<button id="sessCancel">Cancel</button>`;
+  } else if(pick==='start'){
+    h=`<span><b>Click the verse where you want to start reading.</b></span><button id="sessCancel">Cancel</button>`;
+  } else {
+    h=`<span>${m!=null?'Your stopping point: <b>'+refOf(m)+'</b>':'No stopping point yet. Start anywhere.'}</span>
+       ${m!=null?'<button id="sessGo">Continue reading</button>':''}
+       <button id="sessStart">${m!=null?'Start somewhere else':'Choose where to start'}</button>
+       <button class="save" id="sessEnd">I stopped here: save</button>`;
+  }
+  bar.innerHTML=h;
+  const on=(id,f)=>{ const el=document.getElementById(id); if(el) el.onclick=f; };
+  on('sessGo',()=>{ stopRead(); cur={b:V[m][0],c:V[m][1]}; render(); const el=$('v'+V[m][2]); if(el) el.scrollIntoView({block:'center'}); });
+  on('sessStart',()=>{ if(editing) $('editBtn').click(); pick='start'; paintSession(); });
+  on('sessEnd',()=>{ if(editing) $('editBtn').click(); pick='end'; paintSession(); });
+  on('sessLast',()=>pickVerse(lastSpoken));
+  on('sessCancel',()=>{ pick=null; pending=null; paintSession(); });
+  on('sessAgain',()=>{ pending=null; pick='end'; paintSession(); });
+  on('sessSave',()=>endSession(pending));
+}
+function pickVerse(i){
+  if(pick==='start'){ PROG.mark=i; pick=null; render(false); paintSession(); saveProg(); $('msg').textContent='You’ll start reading at '+refOf(i)+'.'; return; }
+  if(pick==='end'){
+    if(PROG.mark!=null && i<PROG.mark){ $('msg').textContent='That verse is before your stopping point ('+refOf(PROG.mark)+'). Pick a later verse, or use Start somewhere else first.'; return; }
+    pending=i; pick=null; paintSession();
+  }
+}
+function sessPreview(a,b){
+  const before=doneCount(); const saved=READ.slice(0);
+  for(let i=a;i<=b;i++) setRead(i,true);
+  const after=doneCount(); READ=saved;
+  const k=after-before;
+  if(k>0) return ` This finishes ${k} daily section${k===1?'':'s'}: ${daysLeft(before)} → ${daysLeft(after)} days left.`;
+  const d=dayOf[b]; READ=READ.slice(0); for(let i=a;i<=b;i++) setRead(i,true); const pct=Math.round(dayPartial(d)*100); READ=saved;
+  return ` Day ${d} will be ${pct}% highlighted. It counts once it’s 100%.`;
+}
+function endSession(to){
+  const from=PROG.mark??to;
+  if(!PROG.start) PROG.start=ymd(new Date());
+  for(let i=from;i<=to;i++) setRead(i,true);
+  PROG.log.push({date:ymd(new Date()), from, to});
+  PROG.mark = to+1<V.length? to+1 : 0;
+  pending=null; pick=null;
+  render(false); paintProgress(); saveProg(true);
+  $('msg').textContent='Saved '+spanLabel(from,to)+'. '+daysLeft(doneCount())+' days left. Next time, start at '+refOf(PROG.mark)+'.';
+}
+async function initProgress(){
+  try{ const p=JSON.parse(load(KEY('progress'))||'null'); if(applyDoc(p)){ READ=fromB64(p.read); YEL=fromB64(p.yellow); if(onChapter()) render(false); } }catch(e){}
+  paintProgress();
+  const c=window.claude; if(!c||!c.use) return;
+  try{
+    const [dbx,u]=await Promise.all([c.use('db'),c.use('user')]);
+    const uid = u && await u.id();
+    if(!dbx||!uid) return;
+    progRef=dbx.doc('data/users/'+uid+(MODE==='std'?'/progress-std':'/progress'));
+    let first=true;
+    progRef.onSnapshot(snap=>{ const x=snap.exists&&snap.data();
+      if(applyDoc(x)){
+        const r=fromB64(x.read), y=fromB64(x.yellow); if(dirty){ for(let k=0;k<r.length;k++){ READ[k]|=r[k]; YEL[k]|=y[k]; } } else { READ=r; YEL=y; }
+        if(x.savedAt) $('savedAt').textContent='Last saved '+new Date(x.savedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+        if(first && x.pos && idx[x.pos.b+':'+x.pos.c] && !location.hash){ cur=x.pos; }
+        first=false;
+        if(onChapter() && !document.querySelector('.editbox')) render(false); paintProgress();
+      } else if(PROG.log.length||PROG.start||PROG.mark!=null){ saveProg(); } },()=>{});
+  }catch(e){}
+}
+function planLabel(d){ const st=DAYS[d-1], en=(d<365?DAYS[d]:V.length)-1; return rangeLabel(st,en); }
+function startPlan(nd){ PROG.startDay=nd; PROG.mark=DAYS[nd-1]; if(!PROG.start) PROG.start=ymd(new Date()); render(false); paintProgress(); saveProg(); $('msg').textContent='You’ll start reading at Day '+nd+' ('+planLabel(nd)+').'; }
+$('page').addEventListener('click',e=>{
+  const sb=e.target.closest('.startbtn'); if(sb){ e.stopPropagation(); sb.hidden=true; sb.nextElementSibling.hidden=false; return; }
+  const sy=e.target.closest('.startyes'); if(sy){ e.stopPropagation(); sy.parentElement.hidden=true; startPlan(+sy.dataset.next); return; }
+  const sn=e.target.closest('.startno'); if(sn){ e.stopPropagation(); sn.parentElement.hidden=true; paintProgress(); return; }
+  const r=e.target.closest('.daybreak .ring'); if(r){ e.stopPropagation(); toggleDay(+r.dataset.day); } });
+$('progChip').onclick=()=>{ const b=$('planbox'); b.hidden=!b.hidden; $('progChip').setAttribute('aria-expanded',!b.hidden); };
+$('planStart').onchange=e=>{ if(e.target.value){ PROG.start=e.target.value; paintProgress(); saveProg(); } };
+$('saveBtn').onclick=()=>saveProg(true);
+/* ---------- back up / restore progress (a small file kept in Downloads) ---------- */
+const PKEYS={std:'bible-progress', chrono:'chrono-progress'};
+function backupSig(){ const strip=k=>{ try{ const o=JSON.parse(load(k)||'null'); if(o) delete o.savedAt; return JSON.stringify(o); }catch(e){ return ''; } }; const t=strip(PKEYS.std)+'|'+strip(PKEYS.chrono); let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); }
+/* once a day, the first time you tap Stop, save a backup file if your progress changed */
+async function autoBackup(){
+  try{
+    if(load('bible-last-backup-day')===ymd(new Date())) return;
+    await saveProg();
+    if(!load(PKEYS.std) && !load(PKEYS.chrono)) return;
+    if(load('bible-backup-sig')===backupSig()) return;
+    await doBackup(true);
+  }catch(e){}
+}
+$('backupBtn').onclick=()=>doBackup(false);
+async function doBackup(auto){
+  await saveProg();
+  const b={app:'my-bible-reader', kind:'progress-backup', v:1, made:new Date().toISOString(), std:load(PKEYS.std), chrono:load(PKEYS.chrono)};
+  if(!b.std && !b.chrono){ $('msg').textContent='There is no progress to back up yet.'; return; }
+  store('bible-last-backup-day', ymd(new Date())); store('bible-backup-sig', backupSig());
+  const name='bible-progress-backup-'+ymd(new Date())+'.json';
+  const url=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  store('bible-last-backup', String(Date.now()));
+  $('msg').textContent=(auto?'Daily backup saved as ':'Backup saved as ')+name+' in your Downloads. Keep it to restore your progress later with Restore backup.';
+}
+let pendingRestore=null;
+$('restoreBtn').onclick=()=>{ $('restoreFile').value=''; $('restoreFile').click(); };
+$('restoreFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  try{
+    const b=JSON.parse(await f.text());
+    if(!b || b.kind!=='progress-backup' || (!b.std && !b.chrono)) throw 0;
+    for(const k of ['std','chrono']) if(b[k]) JSON.parse(b[k]);
+    pendingRestore=b;
+    $('restoreText').textContent='Restore progress from the backup made '+new Date(b.made).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+'? This replaces your current progress.';
+    $('restoreConfirm').hidden=false; $('restoreYes').focus();
+  }catch(err){ $('msg').textContent='That file isn’t a Bible progress backup. Pick the file named bible-progress-backup-…json.'; }
+};
+$('restoreNo').onclick=()=>{ pendingRestore=null; $('restoreConfirm').hidden=true; };
+$('restoreYes').onclick=()=>{
+  const b=pendingRestore; if(!b) return;
+  stopRead();
+  if(b.std) store(PKEYS.std, b.std);
+  if(b.chrono) store(PKEYS.chrono, b.chrono);
+  dirty=false; $('restoreConfirm').hidden=true;
+  $('msg').textContent='Progress restored. Reloading…';
+  setTimeout(()=>location.reload(),400);
+};
+window.addEventListener('pagehide',()=>{ if(dirty) saveProg(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && dirty) saveProg(); });
+$('clearProg').onclick=()=>{ $('clearConfirm').hidden=false; $('clearProg').hidden=true; };
+$('clearNo').onclick=()=>{ $('clearConfirm').hidden=true; $('clearProg').hidden=false; };
+$('clearYes').onclick=()=>{ $('clearProg').hidden=false; $('msg').textContent='Progress reset. You’re back to 365 days left.'; PROG={start:null, startDay:1, log:[], mark:null}; READ=new Uint8Array(READ.length); lastSpoken=null; pick=null; pending=null; stopRead(); cur={b:1,c:1}; render(); $('clearConfirm').hidden=true; paintProgress(); saveProg(); };
+function goDay(d){ const st=DAYS[d-1]; stopRead(); cur={b:V[st][0], c:V[st][1]}; render(); }
+function fillChapters(){
+  const cs=$('chap'); cs.innerHTML='';
+  for(let c=1;c<=chapCount[cur.b];c++) cs.appendChild(new Option('Chapter '+c, c));
+  cs.value=cur.c; $('book').value=cur.b;
+  $('day').value=dayOf[idx[cur.b+':'+cur.c][0]];
+}
+
+function render(scrollTop=true){
+  fillChapters();
+  const [s,e]=idx[cur.b+':'+cur.c];
+  const name=BOOKS[cur.b-1];
+  let h=`<div class="eyebrow">${cur.b<=39?'Old':'New'} Testament · ${name}${MODE==='chrono'?' · reading order '+(ORDER.indexOf(cur.b+':'+cur.c)+1)+' of '+ORDER.length:''}</div><h1>${name==='Psalms'?'Psalm':name} ${cur.c}</h1>
+  <div class="yearbar" data-day="${dayOf[s]}"><div class="ybtext"></div><div class="ybstrip" role="img"></div><div class="yblegend"><span><i class="k full"></i>Read</span><span><i class="k part"></i>Started</span><span><i class="k"></i>Not read</span><span><i class="k here"></i>This chapter</span></div></div><div class="text">`;
+  for(let i=s;i<e;i++){ if(DAYSET.has(i)) h+=`<div class="daystart" data-day="${dayOf[i]}">Day ${dayOf[i]} begins</div><br>`;
+    if(PROG.mark===i) h+=`<span class="stopmark">Your stopping point · start reading here</span>`;
+    h+=`<span class="v${EDITS[key(i)]!=null?' edited':''}${isRead(i)?' read':''}${isYel(i)?' yel':''}${(i+1===V.length||DAYSET.has(i+1))?' dayend':''}" data-i="${i}" id="v${V[i][2]}"><sup>${V[i][2]}</sup>${esc(txt(i))}</span> `;
+    if(i+1===V.length || DAYSET.has(i+1)){ const d=dayOf[i]; h+=`<div class="daybreak"><div class="tracker">${ringHTML(d,46)}<div class="trackinfo"><div>End of Day ${d}${d<365?' · Day '+(d+1)+' starts with '+BOOKS[V[i+1][0]-1]+' '+V[i+1][1]:' · Bible complete'}</div><div class="tinfo" data-day="${d}"></div></div></div></div><div class="startrow"><button class="startbtn" data-next="${d%365+1}">Start reading here (Day ${d%365+1})</button><span class="startconfirm" hidden>Make Day ${d%365+1} your stopping point? <button class="startyes save" data-next="${d%365+1}">Yes, start here</button> <button class="startno">Cancel</button></span></div>`; }
+  }
+  h+=`</div><div class="chapnav"><button id="p2">&#8249; Previous chapter</button><button id="n2">Next chapter &#8250;</button></div>`;
+  $('page').innerHTML=h;
+  $('p2').onclick=()=>step(-1); $('n2').onclick=()=>step(1);
+  $('page').querySelectorAll('.v').forEach(el=>el.onclick=()=>pick?pickVerse(+el.dataset.i):(hl?hlClick(+el.dataset.i):(editing?openEditor(+el.dataset.i):startAt(+el.dataset.i))));
+  store(KEY('pos'), JSON.stringify(cur));
+  paintProgress();
+  if((reading||paused) && pos>=s && pos<e){ const el=document.querySelector(`.v[data-i="${pos}"]`); if(el) el.classList.add('on'); }
+  if(scrollTop) window.scrollTo(0,0);
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+function step(d){   // previous / next chapter in chronological order
+  const n=ORDER.length; const at=ORDER.indexOf(cur.b+':'+cur.c);
+  const [b,c]=ORDER[((at+d)%n+n)%n].split(':').map(Number);
+  cur={b,c}; render();
+}
+
+$('book').onchange=e=>{ stopRead(); cur={b:+e.target.value,c:1}; render(); };
+$('chap').onchange=e=>{ stopRead(); cur={b:cur.b,c:+e.target.value}; render(); };
+$('day').onchange=e=>goDay(+e.target.value);
+$('today').onclick=()=>goDay(todayNum());
+$('johnBtn').onclick=()=>jumpRef('John 1:1');
+$('mattBtn').onclick=()=>jumpRef('Matthew 1:1');
+$('genBtn').onclick=()=>jumpRef('Genesis 1:1');
+$('psBtn').onclick=()=>jumpRef('Psalms 1:1');
+$('provBtn').onclick=()=>jumpRef('Proverbs 1:1');
+$('revBtn').onclick=()=>jumpRef('Revelation 1:1');
+$('prev').onclick=()=>{ stopRead(); step(-1); };
+$('next').onclick=()=>{ stopRead(); step(1); };
+
+/* ---------- search ---------- */
+function findBook(q){
+  q=q.toLowerCase().replace(/\s+/g,' ').trim();
+  const alias={psalm:'psalms','song of songs':'song of solomon',revelations:'revelation',canticles:'song of solomon'};
+  if(alias[q]) q=alias[q];
+  let i=BOOKS.findIndex(n=>n.toLowerCase()===q);
+  if(i<0) i=BOOKS.findIndex(n=>n.toLowerCase().startsWith(q));
+  if(i<0) i=BOOKS.findIndex(n=>n.toLowerCase().replace(/ /g,'').startsWith(q.replace(/ /g,'')));
+  return i+1;
+}
+function jumpRef(q, quiet){
+  const m=q.trim().match(/^((?:[123]\s*)?[a-z][a-z ]*?)\s*(\d+)(?:\s*[:.]\s*(\d+))?$/i);
+  if(!m) return false;
+  const b=findBook(m[1]); if(!b) return false;
+  const c=+m[2]; if(!idx[b+':'+c]) return false;
+  cur={b,c}; if(quiet) return true;
+  stopRead(); render();
+  if(m[3]){ const el=$('v'+m[3]); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200);} }
+  return true;
+}
+$('sform').onsubmit=e=>{
+  e.preventDefault();
+  const q=$('search').value.trim(); if(!q) return;
+  if(jumpRef(q)) return;
+  const needle=q.toLowerCase(); const hits=[];
+  for(let i=0;i<V.length;i++) if(txt(i).toLowerCase().includes(needle)) hits.push(i);
+  const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');
+  let h=`<div class="results"><div class="eyebrow">Search</div><h2>“${esc(q)}”</h2><div class="count">${hits.length.toLocaleString()} verse${hits.length===1?'':'s'}${hits.length>500?' · showing the first 500':''}</div>`;
+  hits.slice(0,500).forEach(i=>{ const v=V[i]; h+=`<button class="hit" data-i="${i}"><b>${BOOKS[v[0]-1]} ${v[1]}:${v[2]}</b><span>${esc(txt(i)).replace(re,'<mark>$1</mark>')}</span></button>`; });
+  h+='</div>';
+  stopRead(); $('page').innerHTML=h; window.scrollTo(0,0);
+  $('page').querySelectorAll('.hit').forEach(el=>el.onclick=()=>{ const v=V[+el.dataset.i]; jumpRef(BOOKS[v[0]-1]+' '+v[1]+':'+v[2]); });
+};
+
+/* ---------- voices ---------- */
+/* ---------- built-in voices: run inside the browser, downloaded once ---------- */
+const PIPER=[['en_US-ryan-medium','Ryan, man (American)'],['en_US-joe-medium','Joe, man (American)'],['en_GB-alan-medium','Alan, man (British)'],['en_GB-northern_english_male-medium','Northern English man (British)'],['en_GB-cori-medium','Cori, woman (British)'],['en_US-kristin-medium','Kristin, woman (American)'],['en_US-danny-low','Danny, man (American)'],['en_US-arctic-medium','Arctic, man (American)']];
+const PIPER_MORE=[];
+const PIPER_ALL=PIPER.concat(PIPER_MORE);
+let piperLib=null, piperAudio=null, piperUrl=null; const piperCache=new Map();
+const isPiper=()=>/^piper:/.test($('voice').value);
+const piperId=()=>$('voice').value.slice(6);
+const piperName=id=>((PIPER_ALL.find(x=>x[0]===id)||['',''])[1]);
+const devVoiceCount=()=>$('voice').querySelectorAll('option:not([data-piper])').length;
+function addPiper(sel){ const g=document.createElement('optgroup'); g.label='Built-in voices (one-time download, about 60 MB each)'; PIPER.forEach(([id,name])=>{ const o=new Option(name,'piper:'+id); o.dataset.piper='1'; g.appendChild(o); }); sel.appendChild(g);
+  if(!PIPER_MORE.length) return;
+  const g2=document.createElement('optgroup'); g2.label='More free voices (try them)'; PIPER_MORE.forEach(([id,name])=>{ const o=new Option(name,'piper:'+id); o.dataset.piper='1'; g2.appendChild(o); }); sel.appendChild(g2); }
+/* voice sampler: tap Try to pick a voice and hear a short sample */
+function paintSampler(){ const ul=$('vsItems'); if(!ul) return; const cur=$('voice').value;
+  const row=([id,name])=>'<li><button class="nm vs" data-id="'+id+'">&#9654; Try</button> <b>'+name+'</b>'+(cur==='piper:'+id?' <span class="say">— in use ✓</span>':'')+'</li>';
+  ul.innerHTML=PIPER.map(row).join('')+(PIPER_MORE.length?'<li class="say"><b>More free voices</b></li>'+PIPER_MORE.map(row).join(''):''); }
+document.addEventListener('click',e=>{ const b=e.target.closest('.vs'); if(!b) return; $('voice').value='piper:'+b.dataset.id; $('voice').dispatchEvent(new Event('change')); paintSampler(); });
+
+async function piperLoad(){ if(!piperLib) piperLib=await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm'); return piperLib; }
+function piperWav(text,id){
+  const k=id+'|'+text;
+  if(!piperCache.has(k)){
+    const p=(async()=>{ const t=await piperLoad(); return t.predict({text,voiceId:id}, pr=>{ if(pr&&pr.total){ $('msg').textContent='Downloading the '+piperName(id).split(',')[0]+' voice (one time only): '+Math.round(pr.loaded*100/pr.total)+'%'; } }); })();
+    p.catch(()=>piperCache.delete(k));
+    piperCache.set(k,p); if(piperCache.size>8) piperCache.delete(piperCache.keys().next().value);
+  }
+  return piperCache.get(k);
+}
+function piperStop(){ if(piperAudio){ piperAudio.onended=null; try{ piperAudio.pause(); }catch(e){} } }
+/* some phones reset or misapply the speed when a new verse loads, so set it again once the verse is really playing */
+function piperRate(){ if(!piperAudio) return; const r=Math.min(1.2,Math.max(0.5,+$('rate').value||1)); try{ piperAudio.preservesPitch=true; if('webkitPreservesPitch' in piperAudio) piperAudio.webkitPreservesPitch=true; }catch(e){} if(piperAudio.defaultPlaybackRate!==r) piperAudio.defaultPlaybackRate=r; if(piperAudio.playbackRate!==r) piperAudio.playbackRate=r; }
+function piperPlayBlob(blob,onend){
+  piperStop(); if(piperUrl) URL.revokeObjectURL(piperUrl);
+  piperUrl=URL.createObjectURL(blob); if(!piperAudio) piperAudio=new Audio();
+  piperAudio.src=piperUrl; piperAudio.onended=onend; piperRate(); piperAudio.onplaying=piperRate; piperAudio.onloadedmetadata=piperRate;
+  return piperAudio.play();
+}
+/* how to say Bible names: the reading voices get these spellings, the screen keeps the real ones. Add more pairs here. */
+const SAY_AS=[
+  ['Beth-lehem-judah','Bethlehem Joo-duh'],
+  ['Beth-jeshimoth','Beth-jesh-ih-moth'],
+  ['Beth-lehemite','Bethlehem-ite'],
+  ['Kir-haraseth','Keer-hair-uh-seth'],
+  ['Beth-shemesh','Beth-sheh-mesh'],
+  ['Ish-bosheth','Ish-boh-sheth'],
+  ['Beth-arabah','Beth-air-uh-buh'],
+  ['Beth-horon','Beth-hor-on'],
+  ['Beth-lehem','Bethlehem'],
+  ['Beth-shean','Beth-shee-un'],
+  ['Beth-anath','Beth-ay-nath'],
+  ['Beth-aven','Beth-ay-ven'],
+  ['Beth-peor','Beth-pee-or'],
+  ['Beth-shan','Beth-shan'],
+  ['Beth-zur','Beth-zur'],
+  ['Beth-el','Bethel'],
+  ['Nebuchadnezzar','Neb-yoo-kud-nez-ur'],
+  ['Thessalonians','Thess-uh-loh-nee-unz'],
+  ['Mephibosheth','Meh-fib-oh-sheth'],
+  ['Thessalonica','Thess-uh-luh-nai-kuh'],
+  ['Epaphroditus','Ee-paf-ruh-dai-tus'],
+  ['Melchizedek','Mel-kiz-uh-dek'],
+  ['Melchisedec','Mel-kiz-uh-dek'],
+  ['Jehoshaphat','Juh-hosh-uh-fat'],
+  ['Methuselah','Muh-thoo-zuh-luh'],
+  ['Mahalaleel','Muh-hal-uh-leel'],
+  ['Belshazzar','Bel-shaz-ur'],
+  ['Zerubbabel','Zuh-rub-uh-bel'],
+  ['Gethsemane','Geth-sem-uh-nee'],
+  ['Gennesaret','Guh-ness-uh-ret'],
+  ['Beer-sheba','Beer-shee-buh'],
+  ['Bath-sheba','Bath-shee-buh'],
+  ['Ahasuerus','Uh-haz-yoo-ee-rus'],
+  ['Nicodemus','Nik-uh-dee-mus'],
+  ['Methusael','Meh-thoo-zay-el'],
+  ['Thaddaeus','Thad-ee-us'],
+  ['Zacharias','Zak-uh-rai-us'],
+  ['Areopagus','Air-ee-op-uh-gus'],
+  ['Ptolemais','Tol-uh-may-is'],
+  ['Zephaniah','Zef-uh-nai-uh'],
+  ['Decapolis','Dee-kap-uh-lis'],
+  ['Abed-nego','Uh-bed-nee-go'],
+  ['Bartimæus','Bar-tih-mee-us'],
+  ['Shadrach','Shad-rak'],
+  ['Habakkuk','Huh-bak-uk'],
+  ['Rehoboam','Ree-uh-boh-um'],
+  ['Jeroboam','Jair-uh-boh-um'],
+  ['Caiaphas','Kai-uh-fus'],
+  ['Hezekiah','Hez-uh-kai-uh'],
+  ['Zipporah','Zih-por-uh'],
+  ['Manasseh','Muh-nass-uh'],
+  ['Issachar','Iss-uh-kar'],
+  ['Naphtali','Naf-tuh-lai'],
+  ['Jephthah','Jef-thuh'],
+  ['Mordecai','Mor-duh-kai'],
+  ['Gamaliel','Guh-may-lee-ul'],
+  ['Sapphira','Suh-fai-ruh'],
+  ['Eutychus','Yoo-tih-kus'],
+  ['Onesimus','Oh-ness-ih-mus'],
+  ['Mehujael','Meh-hoo-jay-el'],
+  ['Chorazin','Kor-ay-zin'],
+  ['Thyatira','Thai-uh-tai-ruh'],
+  ['Laodicea','Lay-od-ih-see-uh'],
+  ['Pergamos','Pur-guh-mus'],
+  ['Philemon','Fai-lee-mun'],
+  ['Gomorrah','Guh-mor-uh'],
+  ['Peninnah','Peh-nin-uh'],
+  ['Jeconiah','Jek-oh-nai-uh'],
+  ['Tiberias','Tai-beer-ee-us'],
+  ['Zacchæus','Zak-kee-us'],
+  ['I-chabod','Ik-uh-bod'],
+  ['Meshach','Mee-shak'],
+  ['Pharaoh','Fair-oh'],
+  ['Obadiah','Oh-buh-dai-uh'],
+  ['Japheth','Jay-feth'],
+  ['Iconium','Ai-koh-nee-um'],
+  ['Colosse','Kuh-loss-ee'],
+  ['Absalom','Ab-suh-lum'],
+  ['Lamech','Lay-mek'],
+  ['Cainan','Kay-nan'],
+  ['Elisha','Ee-lai-shuh'],
+  ['Uzziah','Uh-zai-uh'],
+  ['Haggai','Hag-ee-ai'],
+  ['Gehazi','Guh-hay-zai'],
+  ['Naaman','Nay-uh-mun'],
+  ['Peniel','Peh-nai-el'],
+  ['Melita','Mel-ih-tuh'],
+  ['Sisera','Siss-ur-uh'],
+  ['Jairus','Jai-rus'],
+  ['Hebron','Hee-brun'],
+  ['Midian','Mid-ee-un'],
+  ['Balaam','Bay-lum'],
+  ['Idumea','Id-yoo-mee-uh'],
+  ['Enoch','Ee-nuk'],
+  ['Selah','See-luh'],
+  ['Nahum','Nay-hum'],
+  ['Jubal','Joo-bul'],
+  ['Terah','Tair-uh'],
+  ['Sarai','Sair-ai'],
+  ['Derbe','Dur-bee'],
+  ['Hagar','Hay-gar'],
+  ['Rahab','Ray-hab'],
+  ['Horeb','Hor-eb'],
+  ['Balak','Bay-lak'],
+  ['Enos','Ee-nus'],
+  ['Jael','Jay-ul'],
+  ['Boaz','Boh-az'],
+  ['Obed','Oh-bed'],
+  ['Edom','Ee-dum'],
+  ['Moab','Moh-ab'],
+  ['Job','Jobe'],
+  ['Ai','Ay-eye']
+];
+const SAY_BASE=Object.fromEntries(SAY_AS);
+const SAY_MAP=Object.fromEntries(SAY_AS);
+/* spellings changed on this device in the name list (saved under bible-sayas) */
+let SAY_MINE={}; try{ const o=JSON.parse(load('bible-sayas')||'{}'); if(o&&typeof o==='object') SAY_MINE=o; }catch(e){}
+for(const k in SAY_MINE){ if(typeof SAY_MINE[k]==='string'&&SAY_MINE[k].trim()) SAY_MAP[k]=SAY_MINE[k]; else delete SAY_MINE[k]; }
+let SAY_RE=null;
+function sayBuild(){ const ns=Object.keys(SAY_MAP).sort((a,b)=>b.length-a.length); SAY_RE=new RegExp('(^|[^A-Za-z\u00C0-\u024F-])('+ns.map(n=>n.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')).join('|')+')(?![A-Za-z\u00C0-\u024F])','g'); }
+sayBuild();
+function speakable(t){ return t.replace(SAY_RE,(m,a,w)=>a+(SAY_MAP[w]||w)); }
+/* name list: 1 Bible spelling, 2 what the voice reads, 3 try and save a new spelling, 4 your recorded sample */
+function sayTest(t){ pauseRead(); try{ if(isPiper()){ piperWav(t,piperId()).then(bl=>piperPlayBlob(bl,null)).catch(e=>{ $('msg').textContent='The built-in voice could not start. Check the internet connection.'; }); return; } synth.cancel(); const u=new SpeechSynthesisUtterance(t); const v=synth.getVoices().find(x=>x.voiceURI===$('voice').value); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='en-US'; u.rate=+$('rate').value; u.pitch=+$('pitch').value; synth.speak(u); }catch(e){} }
+let nmDb=null;
+function nmOpen(){ if(!nmDb) nmDb=new Promise((res,rej)=>{ try{ const q=indexedDB.open('bible-name-samples',1); q.onupgradeneeded=()=>q.result.createObjectStore('s'); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }catch(e){ rej(e); } }); return nmDb; }
+function nmTx(mode,fn){ return nmOpen().then(db=>new Promise((res,rej)=>{ const t=db.transaction('s',mode); const r=fn(t.objectStore('s')); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); })); }
+const nmGet=k=>nmTx('readonly',s=>s.get(k)), nmPut=(k,v)=>nmTx('readwrite',s=>s.put(v,k)), nmDel=k=>nmTx('readwrite',s=>s.delete(k)), nmKeys=()=>nmTx('readonly',s=>s.getAllKeys());
+const nmEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let nmHave=new Set(), nmRec=null, nmAudio=null, nmUrl=null;
+function nmNote(t){ $('nmNote').textContent=t; }
+function nmSaveMine(){ store('bible-sayas',JSON.stringify(SAY_MINE)); }
+function nmRow(n){ const cur=SAY_MAP[n], mine=(n in SAY_MINE), has=nmHave.has(n), e=nmEsc(n);
+  return '<div class="nmrow'+(mine?' mine':'')+'" data-n="'+e+'">'
+   +'<div class="nmc"><span class="nml">1 · In the Bible</span><b>'+e+'</b> <button class="nm" type="button" data-a="orig">&#9654; Hear</button></div>'
+   +'<div class="nmc"><span class="nml">2 · Voice reads'+(mine?' (yours)':'')+'</span><span class="nmcur">'+nmEsc(cur)+'</span> <button class="nm" type="button" data-a="cur">&#9654; Hear</button></div>'
+   +'<div class="nmc"><span class="nml">3 · Try a new spelling</span><input class="nmin" type="text" value="'+nmEsc(cur)+'" aria-label="New spelling for '+e+'" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="nm" type="button" data-a="try">&#9654; Hear</button> <button class="nm" type="button" data-a="save">Save to 2</button>'+(mine?' <button class="nm" type="button" data-a="reset">'+(SAY_BASE[n]?'Undo':'Remove')+'</button>':'')+'</div>'
+   +'<div class="nmc"><span class="nml">4 · Your sample</span><button class="nm" type="button" data-a="rec">&#9679; Record</button> <button class="nm" type="button" data-a="play"'+(has?'':' hidden')+'>&#9654; Play</button> <button class="nm" type="button" data-a="del"'+(has?'':' hidden')+'>Delete</button></div></div>'; }
+function nmPaint(){ const q=($('nmFind').value||'').trim().toLowerCase(); const ns=Object.keys(SAY_MAP).filter(n=>!q||n.toLowerCase().includes(q)||SAY_MAP[n].toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b)); $('nameItems').innerHTML=ns.map(nmRow).join('')||'<p class="say">No name matches. To add one, type it in “Add a name or word” and tap Add.</p>'; }
+function nmSwap(row,n){ const t=document.createElement('div'); t.innerHTML=nmRow(n); row.replaceWith(t.firstChild); }
+async function nmRecord(n,btn){
+  if(nmRec){ try{ nmRec.stop(); }catch(e){} return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder){ nmNote('This browser cannot record. Try Chrome or Edge.'); return; }
+  pauseRead(); try{ if(synth) synth.cancel(); piperStop(); if(nmAudio) nmAudio.pause(); }catch(e){}
+  const wasListening=listenOn; if(wasListening){ listenOn=false; try{ if(rec) rec.abort(); }catch(e){} }
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ nmNote('The microphone is blocked or missing. Allow the microphone for this site, then tap Record again.'); if(wasListening) startListening(); return; }
+  const chunks=[]; let tm=null; const mr=new MediaRecorder(stream); nmRec=mr;
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=async()=>{ clearTimeout(tm); nmRec=null; stream.getTracks().forEach(t=>t.stop()); btn.innerHTML='&#9679; Record'; btn.classList.remove('recording');
+    try{ if(chunks.length){ await nmPut(n,new Blob(chunks,{type:mr.mimeType||'audio/webm'})); nmHave.add(n); const row=btn.closest('.nmrow'); if(row) row.querySelectorAll('[data-a="play"],[data-a="del"]').forEach(b=>{ b.hidden=false; }); nmNote('Saved your sample for '+n+' on this device. Tap Play to hear it.'); } else nmNote('Nothing was recorded. Tap Record and try again.'); }catch(e){ nmNote('The sample could not be saved on this device.'); }
+    if(wasListening) startListening(); };
+  mr.start(); btn.innerHTML='&#9632; Stop'; btn.classList.add('recording'); nmNote('Recording '+n+'. Say the name, then tap Stop. It stops by itself after 8 seconds.');
+  tm=setTimeout(()=>{ try{ if(mr.state!=='inactive') mr.stop(); }catch(e){} },8000);
+}
+async function nmPlay(n){ try{ const b=await nmGet(n); if(!b){ nmNote('No sample is saved for '+n+' yet.'); return; } pauseRead(); if(nmUrl) URL.revokeObjectURL(nmUrl); nmUrl=URL.createObjectURL(b); if(!nmAudio) nmAudio=new Audio(); nmAudio.src=nmUrl; await nmAudio.play(); }catch(e){ nmNote('The sample could not be played.'); } }
+(function(){ const box=$('nameItems'); if(!box) return;
+  box.addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const row=b.closest('.nmrow'), n=row.dataset.n, a=b.dataset.a, val=row.querySelector('.nmin').value.trim();
+    if(a==='orig') sayTest(n);
+    else if(a==='cur') sayTest(SAY_MAP[n]);
+    else if(a==='try'){ if(val) sayTest(val); else nmNote('Type a spelling in box 3 first.'); }
+    else if(a==='save'){ if(!val){ nmNote('Type a spelling in box 3 first.'); return; } if(val===SAY_BASE[n]) delete SAY_MINE[n]; else SAY_MINE[n]=val; SAY_MAP[n]=val; nmSaveMine(); nmSwap(row,n); nmNote('Saved. On this device the voice now reads '+n+' as “'+val+'”.'); }
+    else if(a==='reset'){ delete SAY_MINE[n]; nmSaveMine(); if(SAY_BASE[n]){ SAY_MAP[n]=SAY_BASE[n]; nmSwap(row,n); nmNote(n+' is back to “'+SAY_BASE[n]+'”.'); } else { delete SAY_MAP[n]; sayBuild(); row.remove(); nmNote(n+' was removed from the list.'); } }
+    else if(a==='rec') nmRecord(n,b);
+    else if(a==='play') nmPlay(n);
+    else if(a==='del') nmDel(n).then(()=>{ nmHave.delete(n); row.querySelectorAll('[data-a="play"],[data-a="del"]').forEach(x=>{ x.hidden=true; }); nmNote('Deleted your sample for '+n+'.'); }).catch(()=>{ nmNote('The sample could not be deleted.'); });
   });
-  $('credit').innerHTML = 'Reading: <a href="https://www.youtube.com/watch?v=' + encodeURIComponent(data.video) + '" target="_blank" rel="noopener">' + (data.videoTitle || 'YouTube video') + '</a>' + (data.videoBy ? ' by ' + data.videoBy : '') + '. Text: King James Version. Verse timing comes from the video’s captions, so it can be a moment early or late.';
-  box.addEventListener('click', e => { const s = e.target.closest('.v'); if (s) jump(+s.dataset.i, true); });
-  box.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('v')) { e.preventDefault(); jump(+e.target.dataset.i, true); } });
-  sel.onchange = () => { const i = T.findIndex(x => x.c === +sel.value); if (i >= 0) jump(i, false); };
-  paintShift(); setTop();
+  box.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('nmin')){ e.preventDefault(); const t=e.target.closest('.nmrow').querySelector('[data-a="try"]'); if(t) t.click(); } });
+  $('nmFind').oninput=nmPaint;
+  $('nmAdd').onclick=()=>{ const n=$('nmNew').value.trim(); if(!n){ nmNote('Type the name or word exactly as it is spelled in the Bible, then tap Add.'); return; } if(!/^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\u2019-]*$/.test(n)){ nmNote('Use one name or word: letters and hyphens only, no spaces.'); return; } if(!(n in SAY_MAP)){ SAY_MAP[n]=n; SAY_MINE[n]=n; nmSaveMine(); sayBuild(); } $('nmNew').value=''; $('nmFind').value=n; nmPaint(); nmNote(n+' is in the list. In box 3 type how it should sound, tap Hear, then Save to 2.'); };
+  $('nmCopy').onclick=async()=>{ const ks=Object.keys(SAY_MINE).sort((a,b)=>a.localeCompare(b)); if(!ks.length){ nmNote('You have not changed any names yet.'); return; } const t=ks.map(k=>k+' = '+SAY_MINE[k]).join('\n'); const o=$('nmOut'); o.hidden=false; o.value=t; try{ await navigator.clipboard.writeText(t); nmNote('Copied '+ks.length+(ks.length>1?' changes':' change')+'. Paste the list to Claude to make it the same for every reader.'); }catch(e){ o.focus(); o.select(); nmNote('Select the list below and copy it. Paste it to Claude to make it the same for every reader.'); } };
+  nmPaint(); nmKeys().then(k=>{ nmHave=new Set(k); nmPaint(); }).catch(()=>{});
+})();
+async function piperPlay(i,my){
+  const id=piperId();
+  try{
+    piperBusy=true; let blob; try{ blob=await piperWav(speakable(txt(i)),id); } finally { piperBusy=false; }
+    if(my!==token) return;
+    if(i+1<V.length) piperWav(speakable(txt(i+1)),id).catch(()=>{});   // get the next verse ready while this one plays
+    await piperPlayBlob(blob,()=>{ if(my===token){ markRead(i); } if(my===token && reading && !paused) speakFrom(i+1); });
+    if(/^Downloading|^Getting/.test($('msg').textContent)) $('msg').textContent='Reading with the built-in voice '+piperName(id)+'.';
+  }catch(e){ if(my===token){ $('msg').textContent='The built-in voice could not start ('+((e&&e.message)||e)+'). Check the internet connection, or pick another voice.'; stopRead(); } }
 }
-function find(t) { let lo = 0, hi = T.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (T[m].t <= t) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
-function mark(i, scroll) {
-  if (i === cur) return; if (cur >= 0) els[cur].classList.remove('on'); cur = i; if (i < 0) { $('now').textContent = ''; return; }
-  els[i].classList.add('on'); $('now').textContent = T[i].c + ':' + T[i].v; if (+$('chap').value !== T[i].c) $('chap').value = T[i].c;
-  if (scroll && Date.now() - userScroll > 4000) els[i].scrollIntoView({block: 'start', behavior: 'smooth'});
+async function piperSample(){
+  const id=piperId(); $('msg').textContent='Getting the '+piperName(id).split(',')[0]+' voice ready…';
+  try{ const blob=await piperWav('The Lord is my shepherd; I shall not want.',id); await piperPlayBlob(blob,null); $('msg').textContent='Playing a sample of '+piperName(id)+'. Press Play to read with it.'; }
+  catch(e){ $('msg').textContent='The built-in voice could not start ('+((e&&e.message)||e)+'). Check the internet connection.'; }
 }
-function jump(i, play) {
-  userScroll = 0; mark(i, true); els[i].scrollIntoView({block: 'start', behavior: 'smooth'});
-  if (ready) { player.seekTo(Math.max(0, T[i].t + shift), true); if (play) player.playVideo(); } else pending = {i, play};
-  store(KEY + '-at', T[i].t);
+function loadVoices(){
+  return;   /* no device voices in this reader */
+  if(!synth){ $('msg').textContent='This browser does not support read-aloud. Try Chrome, Edge or Safari.'; $('play').disabled=true; return; }
+  let vs=synth.getVoices();
+  if(!$('allv').checked){ const en=vs.filter(v=>/^en/i.test(v.lang)); if(en.length) vs=en; }
+  vs=vs.filter(v=>!/microsoft/i.test(v.name));   // Microsoft voices are not offered
+  vs.sort((a,b)=>(a.lang.localeCompare(b.lang))||a.name.localeCompare(b.name));
+  const sel=$('voice'), prev=sel.value||load('kjv-voice');
+  sel.innerHTML='';
+  vs.forEach(v=>sel.appendChild(new Option(`${v.name} (${v.lang})${v.localService?'':' · online'}`, v.voiceURI)));
+  if(!vs.length && !synth.getVoices().some(v=>/microsoft/i.test(v.name))) sel.appendChild(new Option('Default voice',''));
+  addPiper(sel);
+  setTimeout(()=>{ try{ paintSampler(); }catch(e){} },0);
+  if(prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev;
+  else if(!vs.length){ const pv=[...sel.options].find(o=>o.dataset.piper); if(pv) sel.value=pv.value; }   // no other voices: use a built-in man's voice
+  const n=synth.getVoices().filter(v=>/^en/i.test(v.lang)).length;
+  if(n>1) $('msg').textContent=`${n} English voices on this device. Click any verse to start reading from there.`;
+  else $('msg').textContent='Only one phone voice is available here. Tap Voice and open “Try all free voices” to hear and pick a built-in voice.';
 }
-let pending = null;
-function tick() {
-  if (!ready || !player.getCurrentTime) return; const t = player.getCurrentTime(), st = player.getPlayerState ? player.getPlayerState() : -1;
-  $('play').textContent = st === 1 ? 'Pause' : 'Play';
-  if (st !== 1 && st !== 2 && st !== 3) return;
-  mark(find(t - shift + 0.15), follow && st === 1);
-  if (st === 1 && Date.now() - lastSave > 5000) { lastSave = Date.now(); store(KEY + '-at', t); }
-}
-function paintShift() { $('shiftNote').textContent = shift === 0 ? 'No adjustment' : 'Highlight ' + Math.abs(shift).toFixed(1) + ' s ' + (shift < 0 ? 'sooner' : 'later'); }
-$('earlier').onclick = () => { shift = Math.round((shift - 0.5) * 10) / 10; store(KEY + '-shift', shift); paintShift(); };
-$('later').onclick = () => { shift = Math.round((shift + 0.5) * 10) / 10; store(KEY + '-shift', shift); paintShift(); };
-$('follow').setAttribute('aria-pressed', follow);
-$('follow').onclick = () => { follow = !follow; store('follow-on', follow); $('follow').setAttribute('aria-pressed', follow); userScroll = 0; if (follow && cur >= 0) els[cur].scrollIntoView({block: 'start', behavior: 'smooth'}); };
-$('size').onclick = () => { const s = $('vid').classList.toggle('small'); $('size').setAttribute('aria-pressed', s); store('follow-small', s); setTop(); };
-if (load('follow-small', false)) { $('vid').classList.add('small'); $('size').setAttribute('aria-pressed', true); }
-$('play').onclick = () => { if (!ready) return; if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); };
-for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { userScroll = Date.now(); }, {passive: true});
-addEventListener('resize', setTop);
+if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; let vt=0; const vpoll=setInterval(()=>{ vt++; if(synth.getVoices().length>1||vt>40){ loadVoices(); clearInterval(vpoll); } },250); let woke=false; const wakeVoices=()=>{ if(devVoiceCount()>=2) return; loadVoices(); if(woke) return; woke=true; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); }catch(e){} let k=0; const p2=setInterval(()=>{ k++; loadVoices(); if(devVoiceCount()>=2||k>24) clearInterval(p2); },250); }; ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,wakeVoices,{passive:true})); }
+$('allv').onchange=()=>{ store('kjv-allv',$('allv').checked?'1':'0'); loadVoices(); };
+$('voice').onchange=()=>{ store('kjv-voice',$('voice').value); if(reading){ const p=pos; synth.cancel(); speakFrom(p);} else if(isPiper()){ synth.cancel(); piperSample(); } else { try{ synth.cancel(); const u=new SpeechSynthesisUtterance('The Lord is my shepherd; I shall not want.'); const v=synth.getVoices().find(x=>x.voiceURI===$('voice').value); if(v){ u.voice=v; u.lang=v.lang; } u.rate=+$('rate').value; u.pitch=+$('pitch').value; synth.speak(u); $('msg').textContent='Playing a sample of '+($('voice').selectedOptions[0]||{}).textContent+'. Pick another voice to hear it.'; }catch(e){} } };
+function showRate(){ $('rateOut').textContent=(+$('rate').value).toFixed(2)+'×'; $('pitchOut').textContent=(+$('pitch').value).toFixed(2); }
+$('rate').oninput=()=>{ showRate(); store('kjv-rate',$('rate').value); if(isPiper()) piperRate(); };
+$('pitch').oninput=()=>{ showRate(); store('kjv-pitch',$('pitch').value); };
+$('rate').onchange=$('pitch').onchange=()=>{ if(reading && !paused){ if(isPiper()){ piperRate(); return; } const p=pos; synth.cancel(); speakFrom(p);} };
+$('rateDown').onclick=()=>nudgeRate(-0.01);
+$('rateUp').onclick=()=>nudgeRate(0.01);
 
-window.onYouTubeIframeAPIReady = () => { apiUp = true; startPlayer(); };
-let apiUp = false;
-function startPlayer() {
-  if (!apiUp || !data || player) return; const at = load(KEY + '-at', 0);
-  player = new YT.Player('player', {videoId: data.video, playerVars: {playsinline: 1, rel: 0, start: Math.floor(at)}, events: {
-    onReady: () => { ready = true; $('status').textContent = at > 5 ? 'Ready. Play picks up where you stopped, at ' + fmt(at) + '. Tap any verse to hear it from there.' : 'Ready. Press Play, or tap any verse to hear it from there.'; setTop();
-      const i = pending ? pending.i : find(at); if (pending) { player.seekTo(T[pending.i].t + shift, true); if (pending.play) player.playVideo(); pending = null; } else if (i > 0) { mark(i, false); els[i].scrollIntoView({block: 'start'}); }
-      setInterval(tick, 200); },
-    onError: () => { $('status').textContent = 'The video could not be played here. Check the internet connection, or open the video on YouTube from the link at the bottom.'; }
+/* ---------- reading ---------- */
+let token=0;
+function chapterRange(){ return idx[cur.b+':'+cur.c]; }
+/* Back: step the reading back one verse (works while playing, paused or stopped) */
+function backOne(){
+  let t = (reading||paused) ? pos-1 : (resumeAt!=null ? resumeAt-1 : -1);
+  if(t<0){ const [cs]=chapterRange(); t=Math.max(0,cs-1); }
+  const k=V[t][0]+':'+V[t][1];
+  if(k!==cur.b+':'+cur.c){ cur={b:V[t][0],c:V[t][1]}; render(false); }
+  if(reading && !paused){ synth.cancel(); speakFrom(t); return; }
+  pos=t; resumeAt=t;
+  document.querySelectorAll('.v.on').forEach(x=>x.classList.remove('on'));
+  const el=document.querySelector(`.v[data-i="${t}"]`); if(el){ el.classList.add('on'); showVerse(el); }
+  $('now').textContent=(paused?'Paused at ':'Ready at ')+BOOKS[V[t][0]-1]+' '+V[t][1]+':'+V[t][2];
+}
+function startAt(i){
+  if(!synth) return;
+  synth.cancel(); reading=true; paused=false; speakFrom(i); setPlay();
+}
+function speakFrom(i){
+  const my=++token;
+  pos=i;
+  const [s,e]=chapterRange();
+  if(i>=e){
+    if($('cont').checked){ step(1); const [ns]=chapterRange(); setTimeout(()=>{ if(my===token) speakFrom(ns); },350); return; }
+    stopRead(); return;
+  }
+  document.querySelectorAll('.v.on').forEach(x=>x.classList.remove('on'));
+  const el=document.querySelector(`.v[data-i="${i}"]`);
+  if(el){ el.classList.add('on'); showVerse(el); }
+  const v=V[i];
+  $('now').textContent=`${BOOKS[v[0]-1]} ${v[1]}:${v[2]}`;
+  autoPlace(i); wdLast=Date.now(); wdIdle=0;
+  if(++playCount===4) collapsePlayer();
+  ytSpeak(i,my);
+}
+let resumeAt=null;
+
+/* ---------- YouTube follow-along engine: each verse has a start time in its book's recording ---------- */
+var ytFlow=false, YTP=null, ytReady=false, ytVid='', ytI=-1, ytTok=0, ytEnd=Infinity, ytWant=null, ytSelf=0, TIMES=null, VIDEOS=null, ytShift=+(load('yt-shift')||0)||0;
+function vT(b,c,v){ const tb=TIMES&&TIMES[b]; return tb&&tb[c-1]&&tb[c-1][v-1]!=null ? tb[c-1][v-1]/10 : null; }
+function vStart(i){ const v=V[i]; return vT(v[0],v[1],v[2]); }
+function vEnd(i){ const v=V[i]; let t=vT(v[0],v[1],v[2]+1); if(t==null) t=vT(v[0],v[1]+1,1); if(t==null){ const e=VIDEOS&&VIDEOS[v[0]]&&VIDEOS[v[0]].end; t=e?e:Infinity; } return t; }   /* where the next verse starts in the same recording */
+function ytPause(){ if(ytReady){ ytSelf=Date.now(); try{ YTP.pauseVideo(); }catch(e){} } ytWant=null; }
+function ytCredit(b){ const v=VIDEOS&&VIDEOS[b]; const el=$('ytCredit'); if(!el) return; if(!v){ el.textContent=''; return; } el.innerHTML='Reading of '+BOOKS[b-1]+': <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'">'+esc(v.title||'YouTube video')+'</a>'+(v.by?' by '+esc(v.by):'')+'. Text: King James Version. Verse timing comes from the video’s captions, so it can be a moment early or late.'; }
+function ytSpeak(i,my){
+  const b=V[i][0], st=vStart(i);
+  if(!TIMES){ $('msg').textContent='The recordings are still loading. Try again in a moment.'; stopRead(); return; }
+  if(!VIDEOS[b]||st==null){ $('msg').textContent='There is no recording lined up for '+BOOKS[b-1]+' yet.'; stopRead(); return; }
+  const flow=ytFlow; ytFlow=false;
+  ytI=i; ytTok=my; ytEnd=vEnd(i);
+  if(!ytReady){ ytWant={i,my}; $('msg').textContent='Loading the recording…'; return; }
+  const id=VIDEOS[b].id, at=Math.max(0,st+ytShift);
+  if(ytVid!==id){ ytVid=id; ytCredit(b); ytSelf=Date.now(); YTP.loadVideoById({videoId:id,startSeconds:at}); ytRateApply(); return; }
+  let t=-1, ps=-1; try{ t=YTP.getCurrentTime(); ps=YTP.getPlayerState(); }catch(e){}
+  const inside = t>=at-0.6 && t<ytEnd+ytShift-0.05;
+  if(ps===1 && (inside || (flow && t>=at-0.6 && t<at+20))) return;   /* the recording is already flowing into this verse */
+  ytSelf=Date.now(); if(!inside) YTP.seekTo(at,true);
+  YTP.playVideo();
+}
+function ytRateApply(){ try{ YTP.setPlaybackRate(+$('ytRate').value||1); }catch(e){} }
+setInterval(()=>{
+  if(!ytReady || ytI<0 || !(reading && !paused)) return;
+  let t,st; try{ t=YTP.getCurrentTime(); st=YTP.getPlayerState(); }catch(e){ return; }
+  wdLast=Date.now();
+  if(ytTok!==token || Date.now()-ytSelf<1200) return;   /* let a jump settle first */
+  if(st===0 || t>=ytEnd+ytShift){
+    const i=ytI, nx=V[i+1]; ytI=-1;
+    const [cs,ce]=chapterRange();
+    const flows = nx && nx[0]===V[i][0] && Math.abs(vStart(i+1)-ytEnd)<0.05 && (i+1<ce || $('cont').checked);
+    if(!flows){ ytSelf=Date.now(); try{ YTP.pauseVideo(); }catch(e){} }
+    markRead(i);
+    if(reading && !paused && ytTok===token){ ytFlow=!!flows; speakFrom(i+1); ytFlow=false; }
+  }
+},150);
+function ytPaintShift(){ $('ytShiftOut').textContent = ytShift===0 ? 'No adjustment' : Math.abs(ytShift).toFixed(1)+' s '+(ytShift<0?'sooner':'later'); }
+$('ytSooner').onclick=()=>{ ytShift=Math.round((ytShift-0.5)*10)/10; store('yt-shift',ytShift); ytPaintShift(); };
+$('ytLater').onclick=()=>{ ytShift=Math.round((ytShift+0.5)*10)/10; store('yt-shift',ytShift); ytPaintShift(); };
+ytPaintShift();
+(function(){ const r=load('yt-rate'); if(r && [...$('ytRate').options].some(o=>o.value===r)) $('ytRate').value=r; $('ytRate').onchange=()=>{ store('yt-rate',$('ytRate').value); ytRateApply(); };
+  const sm=load('yt-small')==='1'; $('ytSmall').checked=sm; $('ytbox').classList.toggle('small',sm); $('ytSmall').onchange=()=>{ const on=$('ytSmall').checked; store('yt-small',on?'1':'0'); $('ytbox').classList.toggle('small',on); setTimeout(layoutVars,0); }; })();
+var ytApi=false;
+window.onYouTubeIframeAPIReady=()=>{ ytApi=true; ytMake(); };
+function ytMake(){
+  if(YTP || !ytApi || !TIMES || !V.length) return;
+  const b=(VIDEOS[cur.b]?cur.b:1); ytVid=VIDEOS[b].id; ytCredit(b);
+  YTP=new YT.Player('ytplayer',{videoId:ytVid,playerVars:{playsinline:1,rel:0},events:{
+    onReady:()=>{ ytReady=true; ytRateApply(); setTimeout(layoutVars,0); if(ytWant){ const w=ytWant; ytWant=null; if(w.my===token && reading && !paused) ytSpeak(w.i,w.my); } },
+    onStateChange:e=>{ if(Date.now()-ytSelf<1500) return; if(e.data===2 && reading && !paused) pauseRead(); else if(e.data===1 && paused) $('play').click(); },
+    onError:()=>{ $('msg').textContent='This recording could not be played here. Check the internet connection, or open it on YouTube from the link under Settings.'; if(reading) stopRead(); }
   }});
 }
-(async () => {
-  try { const r = await fetch(BOOK + '.json'); if (!r.ok) throw 0; data = await r.json(); } catch (e) { $('status').textContent = 'This book is not ready yet.'; return; }
-  build(); $('status').textContent = 'Loading the video…'; startPlayer();
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { $('status').textContent = 'YouTube could not be reached. Check the internet connection and reload.'; }; document.head.append(s);
+(async()=>{
+  try{ const d=await (await fetch('times.json')).json(); TIMES=d.t; VIDEOS=d.v; }catch(e){ $('msg').textContent='The list of recordings did not load. Check the internet connection and reload.'; return; }
+  const wait=setInterval(()=>{ if(V.length){ clearInterval(wait); ytMake(); } },200);
+  const sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; sc.onerror=()=>{ $('msg').textContent='YouTube could not be reached. Check the internet connection and reload.'; }; document.head.append(sc);
 })();
-window.__follow = {find, mark, T, get cur() { return cur; }};
+/* keep the verse being read in the visible strip between the header and the player */
+function layoutVars(){
+  const hdr=document.querySelector('header.top'), pl=document.querySelector('.player');
+  const sticky=getComputedStyle(hdr).position==='sticky';
+  document.documentElement.style.setProperty('--header-h',(sticky?hdr.offsetHeight:0)+'px');
+  document.documentElement.style.setProperty('--player-h',(pl.offsetHeight+16)+'px');
+  return {top:sticky?hdr.offsetHeight:0, bottom:pl.offsetHeight};
 }
+function showVerse(el){
+  const {top,bottom}=layoutVars();
+  const r=el.getBoundingClientRect(), avail=window.innerHeight-top-bottom;
+  const visible = r.top>=top+8 && r.bottom<=window.innerHeight-bottom-8;
+  if(visible) return;
+  const offset = r.height<avail ? Math.max(12,(avail-r.height)/3) : 12;   // upper third of the free space
+  const y = window.scrollY + r.top - top - offset;
+  window.scrollTo({top:Math.max(0,y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>layoutVars()); ro.observe(document.querySelector('.player')); ro.observe(document.querySelector('header.top')); }
+window.addEventListener('resize',layoutVars);
+/* keep the phone screen awake while reading aloud */
+let wake=null;
+async function keepAwake(on){
+  try{
+    if(on && !wake && navigator.wakeLock){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; }); }
+    if(!on && wake){ await wake.release(); wake=null; }
+  }catch(e){ wake=null; }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && reading && !paused) keepAwake(true); });
+$('moreBtn').onclick=()=>{ const h=document.querySelector('header.top'), o=!h.classList.contains('open'); h.classList.toggle('open',o); $('moreBtn').setAttribute('aria-expanded',o); $('moreBtn').innerHTML=o?'&#10005; Close':'&#9776; More'; };
+(function(){
+  const lab = MODE==='std' ? 'Standard order' : 'Chronological order';
+  $('modeName').textContent=lab;
+  $('modeStd').setAttribute('aria-pressed',MODE==='std'); $('modeChr').setAttribute('aria-pressed',MODE==='chrono');
+  $('prev').title=$('prev').ariaLabel = MODE==='std'?'Previous chapter':'Previous chapter in time order';
+  $('next').title=$('next').ariaLabel = MODE==='std'?'Next chapter':'Next chapter in time order';
+  async function switchTo(m){
+    if(m===MODE) return;
+    $('msg').textContent='Saving your place and switching…';
+    try{ stopRead(); if(typeof dirty!=='undefined' && dirty) await saveProg(); }catch(e){}
+    store('bible-mode', m);
+    location.reload();
+  }
+  $('modeStd').onclick=()=>switchTo('std');
+  $('modeChr').onclick=()=>switchTo('chrono');
+})();
+$('qrBtn').onclick=()=>{ $('qrPanel').hidden=false; $('qrClose').focus(); };
+$('qrClose').onclick=()=>{ $('qrPanel').hidden=true; $('qrBtn').focus(); };
+$('qrPanel').addEventListener('click',e=>{ if(e.target===$('qrPanel')) $('qrClose').click(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('qrPanel').hidden) $('qrClose').click(); });
+$('qrPrint').onclick=()=>{ document.body.classList.add('printqr'); window.print(); setTimeout(()=>document.body.classList.remove('printqr'),500); };
+$('qrCopy').onclick=async()=>{ const u='https://arkace3421.github.io/follow-along-bible/'; try{ await navigator.clipboard.writeText(u); $('qrMsg').textContent='Link copied.'; }catch(e){ $('qrMsg').textContent=u; } };
+$('saveBtn2').onclick=()=>$('saveBtn').click();
+try{ new MutationObserver(syncSave2).observe($('saveBtn'),{attributes:true,childList:true,characterData:true,subtree:true}); }catch(e){}
+$('psetBtn').onclick=()=>{ const p=$('pset'), o=!p.classList.contains('open'); p.classList.toggle('open',o); $('psetBtn').setAttribute('aria-expanded',o); setTimeout(layoutVars,0); };
+function pauseRead(){ if(reading && !paused){ paused=true; token++; if(synth) synth.cancel(); setPlay(); } }
+function stopRead(){
+  if(reading||paused) resumeAt=pos;
+  token++; reading=false; paused=false; goSavedTok=(goSavedTok||0)+1;
+  if(synth) synth.cancel();
+  document.querySelectorAll('.v.on').forEach(x=>x.classList.remove('on'));
+  $('now').textContent=''; setPlay();
+}
+/* after a few verses, fold away the Voice panel and tips so more Bible text shows; they come back when you pause or stop */
+var playCount=0;
+function collapsePlayer(){ const p=$('pset'); if(p.classList.contains('open')){ p.classList.remove('open'); $('psetBtn').setAttribute('aria-expanded','false'); } document.querySelector('.player').classList.add('compact'); setTimeout(layoutVars,0); }
+/* watchdog: phones sometimes drop a verse silently (no "finished" signal), which used to leave the reader stuck.
+   If nothing is being read for about 3 seconds, or one verse runs far too long, pick up again at the current verse. */
+var wdLast=0, wdIdle=0, piperBusy=false;
+setInterval(()=>{
+  try{
+    if(!(reading && !paused) || awaiting || !V[pos]){ wdIdle=0; return; }
+    const piper = typeof isPiper==='function' && isPiper();
+    const busy = piper ? (piperBusy || (piperAudio && !piperAudio.paused && !piperAudio.ended)) : (synth.speaking || synth.pending);
+    if(!busy){ if(++wdIdle>=3){ wdIdle=0; try{ synth.cancel(); }catch(e){} speakFrom(pos); } return; }
+    wdIdle=0;
+    const limit = 20000 + txt(pos).length*150/(+$('rate').value||1);
+    if(!piperBusy && Date.now()-wdLast > limit){ try{ synth.cancel(); }catch(e){} speakFrom(pos); }
+  }catch(e){}
+},1000);
+function setPlay(){ if(!(reading&&!paused)){ playCount=0; const pl=document.querySelector('.player'); if(pl.classList.contains('compact')){ pl.classList.remove('compact'); setTimeout(layoutVars,0); } } keepAwake(reading&&!paused); $('play').innerHTML = reading&&!paused ? '&#10073;&#10073; Pause' : (paused ? '&#9654; Resume' : '&#9654; Play'); if(paused && V[pos]) $('now').textContent='Paused at '+BOOKS[V[pos][0]-1]+' '+V[pos][1]+':'+V[pos][2]; }
+$('play').onclick=()=>{
+  if(!synth) return;
+  if(reading && !paused){ paused=true; token++; synth.cancel(); setPlay(); return; }
+  if(paused){ paused=false; try{ synth.cancel(); }catch(e){} speakFrom(pos); setPlay(); return; }
+  if(!$('page').querySelector('.v')) render();
+  const [cs,ce]=chapterRange();
+  startAt(resumeAt!=null && resumeAt>=cs && resumeAt<ce ? resumeAt : cs);
+};
+$('backBtn').onclick=backOne;
+/* ---------- hands-free voice commands ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, listenOn=false, lastCmd=0, actedOn=new Map();
+const COMMANDS=[   // longest phrases first
+  ['start chapter over', ()=>restartChapter(), 'Starting the chapter over (your progress is kept)'],
+  ['start over', ()=>restartChapter(), 'Starting the chapter over (your progress is kept)'],
+  ['restart', ()=>restartChapter(), 'Starting the chapter over (your progress is kept)'],
+  ['where i left off', ()=>goToSaved(), 'Going to your last saved place'],
+  ['left off', ()=>goToSaved(), 'Going to your last saved place'],
+  ['last save', ()=>goToSaved(), 'Going to your last saved place'],
+  ['my place', ()=>goToSaved(), 'Going to your last saved place'],
+  ['saved place', ()=>goToSaved(), 'Going to your last saved place'],
+  ['next chapter', ()=>chapterJump(1), 'Next chapter'],
+  ['previous chapter', ()=>chapterJump(-1), 'Previous chapter'],
+  ['last chapter', ()=>chapterJump(-1), 'Previous chapter'],
+  ['back up', ()=>backOne(), 'Back one verse'],
+  ['go back', ()=>backOne(), 'Back one verse'],
+  ['repeat', ()=>repeatVerse(), 'Repeating the verse'],
+  ['again', ()=>repeatVerse(), 'Repeating the verse'],
+  ['pause', ()=>{ if(reading&&!paused) $('play').click(); }, 'Paused'],
+  ['stop', ()=>stopRead(), 'Stopped'],
+  ['resume', ()=>playIfStopped(), 'Playing'],
+  ['continue', ()=>playIfStopped(), 'Playing'],
+  ['play', ()=>playIfStopped(), 'Playing'],
+  ['start', ()=>playIfStopped(), 'Playing'],
+  ['faster', ()=>nudgeRate(0.05), 'Faster'],
+  ['slower', ()=>nudgeRate(-0.05), 'Slower'],
+  ['save', ()=>saveProg(true), 'Saved'],
+];
+function readFromVerse(i){ stopRead(); if(V[i][0]+':'+V[i][1]!==cur.b+':'+cur.c){ cur={b:V[i][0],c:V[i][1]}; render(false); } startAt(i); }
+/* start the chapter over from verse 1; green read marks and saved progress are not touched */
+function restartChapter(){ if(!$('page').querySelector('.v')) render(); if(PROG.at!=null) holdAt=Math.max(holdAt??-1, PROG.at); readFromVerse(chapterRange()[0]); }
+/* go to the stopping point set by the last Save and read from there */
+function sayShort(t,then){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=1; let done=false; const go=()=>{ if(!done){ done=true; if(then) then(); } }; u.onend=go; u.onerror=go; setTimeout(go,6000); synth.speak(u); }catch(e){ if(then) then(); } }
+function goToSaved(){ const m=PROG.at??PROG.mark; stopRead();
+  if(m==null||!V[m]){ $('msg').textContent='No saved place yet. Press Save (or say “save”) while reading to set one.'; sayShort('No saved place yet. Say save while reading to set one.'); return false; }
+  if(V[m][0]+':'+V[m][1]!==cur.b+':'+cur.c){ cur={b:V[m][0],c:V[m][1]}; render(false); }
+  pos=m; resumeAt=m; const el=document.querySelector(`.v[data-i="${m}"]`); if(el){ el.classList.add('on'); showVerse(el); }
+  $('msg').textContent='Back to your last saved place: '+refOf(m)+'.';
+  const my=++goSavedTok; sayShort('Going to your saved place, '+BOOKS[V[m][0]-1]+' '+V[m][1]+', verse '+V[m][2]+'.',()=>{ if(my===goSavedTok && !(reading&&!paused)) startAt(m); });
+  return false; }
+var goSavedTok=0;
+function playIfStopped(){ if(!(reading&&!paused)) $('play').click(); }
+function forwardOne(){
+  let t=(reading||paused)?pos+1:(resumeAt!=null?resumeAt+1:chapterRange()[0]+1);
+  if(t>=V.length) t=V.length-1;
+  if(V[t][0]+':'+V[t][1]!==cur.b+':'+cur.c){ cur={b:V[t][0],c:V[t][1]}; render(false); }
+  if(reading&&!paused){ synth.cancel(); speakFrom(t); return; }
+  pos=t; resumeAt=t; document.querySelectorAll('.v.on').forEach(x=>x.classList.remove('on'));
+  const el=document.querySelector(`.v[data-i="${t}"]`); if(el){ el.classList.add('on'); showVerse(el); }
+  $('now').textContent=(paused?'Paused at ':'Ready at ')+BOOKS[V[t][0]-1]+' '+V[t][1]+':'+V[t][2];
+}
+function repeatVerse(){ if(reading&&!paused){ synth.cancel(); speakFrom(pos); } else playIfStopped(); }
+function chapterJump(d){ const wasReading=reading&&!paused; stopRead(); step(d); if(wasReading) startAt(chapterRange()[0]); }
+function nudgeRate(d){ const r=$('rate'); r.value=Math.min(1.2,Math.max(0.5,(+r.value)+d)).toFixed(2); r.dispatchEvent(new Event('input')); if(typeof piperRate==='function') piperRate(); if(reading&&!paused&&!(typeof isPiper==='function'&&isPiper())){ synth.cancel(); speakFrom(pos); } }
+function nowSpoken(){ const a=[]; if(reading||paused){ if(V[pos]) a.push(txt(pos)); if(V[pos-1]) a.push(txt(pos-1)); } return a.join(' ').toLowerCase(); }
+/* "Bible" is never read aloud (it is not in the Bible text), so saying it pauses the reading at once and waits for a command */
+let awaiting=false, awaitWasReading=false, awaitTimer=null;
+const SOUNDALIKE={'re start':'restart','start all over':'start over','start it over':'start over','start the chapter over':'start chapter over','where i left of':'where i left off','left of':'left off','last saved':'last save','last saves':'last save','last safe':'last save','lift off':'left off','let off':'left off','left of':'left off','lefty off':'left off','leftoff':'left off','left office':'left off','where we left off':'where i left off','last save it':'last save','lastsave':'last save','last state':'last save','last saved place':'saved place','save place':'saved place','safe place':'saved place','saved spot':'saved place','laughed off':'left off','left up':'left off','where i laughed off':'where i left off','my spot':'my place','backup':'back up','back-up':'back up','pack up':'back up','bag up':'back up','back op':'back up','paws':'pause','pauls':'pause','pas':'pause','pods':'pause','re peat':'repeat','replay':'repeat','safe':'save'};
+function beep(){ try{ const A=window.AudioContext||window.webkitAudioContext; const c=beep.ctx||(beep.ctx=new A()); const o=c.createOscillator(), g=c.createGain(); o.frequency.value=880; g.gain.value=0.15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.15); }catch(e){} }
+function startAwait(){
+  if(awaiting) return;
+  awaiting=true; awaitWasReading=reading&&!paused;
+  if(awaitWasReading) $('play').click();          // pause so the microphone can hear you clearly
+  beep(); $('msg').textContent='Listening… say a command (back up, start over, where I left off, repeat, pause, stop, next chapter, faster, slower, save).';
+  clearTimeout(awaitTimer); awaitTimer=setTimeout(()=>endAwait(true),5000);
+}
+function endAwait(resume){ clearTimeout(awaitTimer); const was=awaitWasReading; awaiting=false; awaitWasReading=false; if(resume&&was&&paused) $('play').click(); }
+function hearCommand(said, idx){
+  let text=' '+said.toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  for(const [k,v] of Object.entries(SOUNDALIKE)) text=text.split(' '+k+' ').join(' '+v+' ');
+  const words=text.trim().split(' ');
+  const tail=' '+words.slice(-4).join(' ')+' ';
+  const saidBible=/ bible /.test(tail);
+  for(const [phrase,act,label] of COMMANDS){
+    if(!tail.includes(' '+phrase+' ')) continue;
+    // while the Bible is being read, ignore a word the reading voice is saying, unless "Bible" came first
+    if(!awaiting && !saidBible && new RegExp('\\b'+phrase+'\\b').test(nowSpoken())) return;
+    const key=idx+'|'+phrase;
+    if(Date.now()-(actedOn.get(key)||0)<3000 || Date.now()-lastCmd<800) return;   // same words still being finalized
+    actedOn.set(key,Date.now()); lastCmd=Date.now();
+    const wasWaiting=awaiting, resumeAfter=awaitWasReading && !/^(pause|stop|save)$/.test(phrase);
+    if(wasWaiting) endAwait(false);
+    const ok=act();
+    if(wasWaiting && resumeAfter && ok!==false && !(reading&&!paused) && !/chapter/.test(phrase)) $('play').click();
+    if(ok!==false) $('msg').textContent='Heard “'+phrase+'”: '+label+'.';
+    return;
+  }
+  if(saidBible && Date.now()-(actedOn.get(idx+'|bible')||0)>3000){ actedOn.set(idx+'|bible',Date.now()); startAwait(); }
+}
+function listenStatus(t){ $('listenNote').textContent=t; }
+let recErr=null;
+function makeRec(){
+  const r=new SR(); r.continuous=true; r.interimResults=true; r.lang='en-US'; r.maxAlternatives=3;
+  r.onstart=()=>{ actedOn=new Map(); recErr=null; };
+  r.onresult=e=>{ recErr=null; for(let k=e.resultIndex;k<e.results.length;k++){ const x=e.results[k]; for(let a=0;a<x.length;a++) hearCommand(x[a].transcript,k); if(x.isFinal&&x[0]) listenStatus('Mic heard: \u201c'+x[0].transcript.trim()+'\u201d'); } };
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ listenOn=false; $('listen').checked=false; store('bible-listen','0'); listenStatus('The microphone is blocked. In Chrome tap the icon left of the web address, then Permissions, and allow the Microphone. Then turn this on again.'); return; }
+    if(e.error!=='no-speech' && e.error!=='aborted'){ recErr=e.error; listenStatus('Mic problem ('+e.error+'). Trying again\u2026'); }
+  };
+  r.onend=()=>{ if(listenOn && rec===r) setTimeout(()=>{ if(listenOn && rec===r) startRec(false); }, recErr?1500:50); };
+  return r;
+}
+/* start the recognizer; if the old one is stuck, throw it away and make a fresh one */
+function startRec(fromTap){
+  if(!rec) rec=makeRec();
+  try{ rec.start(); return; }catch(e){ if(e && e.name==='InvalidStateError' && !fromTap) return; }
+  try{ rec.onend=null; rec.abort(); }catch(e){}
+  rec=makeRec();
+  try{ rec.start(); }catch(e){ listenStatus('The microphone could not start ('+(e.message||e.name)+'). Tap the checkbox again.'); }
+}
+function startListening(){
+  if(!SR){ $('listen').checked=false; listenStatus('Voice commands need Chrome or Edge.'); return; }
+  listenOn=true; $('listen').checked=true;
+  startRec(true);
+  listenStatus('Listening. Say “Bible” to pause and give a command. See the Voice command list below.');
+  store('bible-listen','1');
+}
+function stopListening(){ listenOn=false; if(rec){ try{ rec.stop(); }catch(e){} } listenStatus(''); store('bible-listen','0'); }
+(function(){ const g=[[['Bible'],'Pause and listen for a command (say it first, then the command)']]; const seen={}; for(const [p,,l] of COMMANDS){ const k=l.replace(/ \(.*\)$/,''); if(!seen[k]){ seen[k]=[]; g.push([seen[k],k]); } seen[k].push(p); } $('cmdItems').innerHTML=g.map(([p,l])=>'<li><b>'+l+'</b> <span class="say">— say: '+[].concat(p).map(x=>'“'+x+'”').join(', ')+'</span></li>').join(''); })();
+$('listen').onchange=()=>{ $('listen').checked ? startListening() : stopListening(); };
+if(!SR){ $('listen').disabled=true; listenStatus('Voice commands need Chrome or Edge.'); }
+else if(load('bible-listen')==='1'){   // turn voice commands back on automatically
+  startListening();
+  const kick=()=>{ if(listenOn&&rec){ try{ rec.start(); }catch(e){} } document.removeEventListener('pointerdown',kick); };
+  document.addEventListener('pointerdown',kick);
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && listenOn && rec){ try{ rec.start(); }catch(e){} } });
+$('stop').onclick=()=>{ stopRead(); resumeAt=null; autoBackup(); };
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea')) return;
+  if(e.code==='Space'){ e.preventDefault(); $('play').click(); }
+  if(e.key==='ArrowRight'){ stopRead(); step(1); }
+  if(e.key==='ArrowLeft'){ stopRead(); step(-1); }
+});
+/* ---------- editing ---------- */
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY('edits'))||'{}') }catch(e){ return {} } }
+function saveLocal(){ store(KEY('edits'), JSON.stringify(EDITS)); }
+function setStatus(t){ $('editStatus').textContent=t; }
+function onChapter(){ return !!$('page').querySelector('.v'); }
+async function initStore(){
+  EDITS=loadLocal(); if(onChapter()) render(false);
+  { const n=Object.keys(EDITS).length; setStatus(n? n+' edited verse'+(n===1?'':'s')+' (saved in this browser only)':''); }
+  const c=window.claude; if(!c||!c.use) return;
+  c.use('downloads').then(d=>{ dl=d; }).catch(()=>{});
+  c.use('user').then(u=>{ if(u && u.can){ Promise.resolve(u.can('data.write')).then(v=>{ if(v===false){ canWrite=false; $('editBtn').hidden=true; } }).catch(()=>{}); } }).catch(()=>{});
+  try{ db=await c.use('db'); }catch(e){ db=null; }
+  if(!db) return;
+  db.collection('edits').onSnapshot(snap=>{
+    const next={};
+    snap.docs.forEach(d=>{ const x=d.data(); if(x && typeof x.text==='string') next[d.id]=x.text; });
+    EDITS=next;
+    const n=Object.keys(EDITS).length;
+    setStatus(n? n+' edited verse'+(n===1?'':'s')+' · saved for everyone who opens this page':'Edits save for everyone who opens this page');
+    if(onChapter() && !document.querySelector('.editbox')) render(false);
+  }, err=>{ setStatus('Could not load saved edits ('+err.code+').'); });
+}
+$('editBtn').onclick=()=>{
+  editing=!editing; stopRead(); if(editing && hl){ hl=null; setHl(null); }
+  document.body.classList.toggle('editing',editing);
+  $('editBtn').setAttribute('aria-pressed',editing);
+  $('editBtn').textContent=editing?'Done editing':'Edit verses';
+  $('msg').textContent=editing?'Editing is on: click any verse to change its wording.':'Tip: click any verse to start reading from there.';
+  if(!editing) document.querySelectorAll('.editbox').forEach(x=>x.remove());
+};
+function openEditor(i){
+  document.querySelectorAll('.editbox').forEach(x=>x.remove());
+  const el=document.querySelector(`.v[data-i="${i}"]`); if(!el) return;
+  const v=V[i], k=key(i), edited=EDITS[k]!=null;
+  const box=document.createElement('div'); box.className='editbox';
+  box.innerHTML=`<div class="ref">${BOOKS[v[0]-1]} ${v[1]}:${v[2]}</div>
+    <label for="edtext" class="status">Verse text</label>
+    <textarea id="edtext"></textarea>
+    ${edited?'<div class="orig"></div>':''}
+    <div class="row"><button class="save" id="edsave">Save</button><button id="edcancel">Cancel</button>${edited?'<button id="edreset">Restore original</button>':''}<span class="status" id="edmsg"></span></div>`;
+  el.after(box);
+  const ta=box.querySelector('textarea'); ta.value=txt(i); ta.focus({preventScroll:true}); box.scrollIntoView({block:'center'});
+  if(edited) box.querySelector('.orig').textContent='Original: '+v[3];
+  box.onclick=e=>e.stopPropagation();
+  box.querySelector('#edcancel').onclick=()=>box.remove();
+  box.querySelector('#edsave').onclick=()=>commit(i, ta.value.trim(), box);
+  const r=box.querySelector('#edreset'); if(r) r.onclick=()=>commit(i, null, box);
+}
+async function commit(i, text, box){
+  const k=key(i), msg=box.querySelector('#edmsg');
+  if(text==='' ){ msg.textContent='A verse can’t be empty. Use Restore original to undo your change.'; return; }
+  if(text===V[i][3]) text=null;
+  msg.textContent='Saving…';
+  if(db){
+    try{
+      if(text==null) await db.doc('edits/'+k).delete();
+      else await db.doc('edits/'+k).set({b:V[i][0],c:V[i][1],v:V[i][2],text,at:Date.now()});
+    }catch(e){ msg.textContent= e.code==='invalid_argument'?'You have view-only access, so edits can’t be saved.':'Couldn’t save ('+(e.code||'error')+'). Try again.'; return; }
+  }
+  if(text==null) delete EDITS[k]; else EDITS[k]=text;
+  if(!db){ saveLocal(); const n=Object.keys(EDITS).length; setStatus(n+' edited verse'+(n===1?'':'s')+' (saved in this browser only)'); }
+  box.remove(); render(false);
+  const el=document.querySelector(`.v[data-i="${i}"]`); if(el){ el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1500); }
+}
+function csvCell(s){ s=String(s); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+$('exportBtn').onclick=async()=>{
+  const lines=['Testament,Book,Chapter,Verse,Reference,Text,Edited'];
+  for(let i=0;i<V.length;i++){ const v=V[i]; const b=BOOKS[v[0]-1]; lines.push([v[0]<=39?'Old':'New',b,v[1],v[2],b+' '+v[1]+':'+v[2],txt(i),EDITS[key(i)]!=null?'yes':''].map(csvCell).join(',')); }
+  const data='\ufeff'+lines.join('\r\n');
+  if(!dl){   // on a regular website: plain browser download
+    const fn0=MODE==='std'?'My-Bible-Standard.csv':'My-Bible-Chronological.csv';
+    try{ const url=URL.createObjectURL(new Blob([data],{type:'text/csv'})); const a=document.createElement('a'); a.href=url; a.download=fn0; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); $('msg').textContent='Saved '+fn0+' (opens in Excel).'; }
+    catch(e){ $('msg').textContent='Saving a file isn’t available in this browser.'; }
+    return; }
+  const fn=MODE==='std'?'My-Bible-Standard.csv':'My-Bible-Chronological.csv'; try{ await dl.save({filename:fn, data}); $('msg').textContent='Saved '+fn+' (opens in Excel).'; }
+  catch(e){ $('msg').textContent= e.code==='declined'?'Export cancelled.':'Couldn’t export ('+e.code+').'; }
+};
+boot().catch(err=>{ $('page').innerHTML='<p class="loading">The text could not be opened in this browser. Please use a current version of Chrome, Edge, Safari or Firefox.</p>'; console.error(err); });
 </script>
+
 </body>
 </html>
