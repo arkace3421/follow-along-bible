@@ -1100,7 +1100,7 @@ function speakFrom(i){
 let resumeAt=null;
 
 /* ---------- YouTube follow-along engine: each verse has a start time in its book's recording ---------- */
-var ytFlow=false, YTP=null, ytReady=false, ytVid='', ytI=-1, ytTok=0, ytEnd=Infinity, ytWant=null, ytSelf=0, TIMES=null, VIDEOS=null, ytShift=+(load('yt-shift')||0)||0;
+var ytFlow=false, ytLoading=false, ytAt=0, YTP=null, ytReady=false, ytVid='', ytI=-1, ytTok=0, ytEnd=Infinity, ytWant=null, ytSelf=0, TIMES=null, VIDEOS=null, ytShift=+(load('yt-shift')||0)||0;
 function vT(b,c,v){ const tb=TIMES&&TIMES[b]; return tb&&tb[c-1]&&tb[c-1][v-1]!=null ? tb[c-1][v-1]/10 : null; }
 function vStart(i){ const v=V[i]; return vT(v[0],v[1],v[2]); }
 function vEnd(i){ const v=V[i]; let t=vT(v[0],v[1],v[2]+1); if(t==null) t=vT(v[0],v[1]+1,1); if(t==null){ const e=VIDEOS&&VIDEOS[v[0]]&&VIDEOS[v[0]].end; t=e?e:Infinity; } return t; }   /* where the next verse starts in the same recording */
@@ -1114,7 +1114,8 @@ function ytSpeak(i,my){
   ytI=i; ytTok=my; ytEnd=vEnd(i);
   if(!ytReady){ ytWant={i,my}; $('msg').textContent='Loading the recording…'; return; }
   const id=VIDEOS[b].id, at=Math.max(0,st+ytShift);
-  if(ytVid!==id){ ytVid=id; ytCredit(b); ytSelf=Date.now(); YTP.loadVideoById({videoId:id,startSeconds:at}); ytRateApply(); return; }
+  ytAt=at;
+  if(ytVid!==id){ ytVid=id; ytCredit(b); ytSelf=Date.now(); ytLoading=true; $('msg').textContent='Loading the reading of '+BOOKS[b-1]+'…'; YTP.loadVideoById({videoId:id,startSeconds:at}); ytRateApply(); return; }
   let t=-1, ps=-1; try{ t=YTP.getCurrentTime(); ps=YTP.getPlayerState(); }catch(e){}
   const inside = t>=at-0.6 && t<ytEnd+ytShift-0.05;
   if(ps===1 && (inside || (flow && t>=at-0.6 && t<at+20))) return;   /* the recording is already flowing into this verse */
@@ -1127,6 +1128,14 @@ setInterval(()=>{
   let t,st; try{ t=YTP.getCurrentTime(); st=YTP.getPlayerState(); }catch(e){ return; }
   wdLast=Date.now();
   if(ytTok!==token || Date.now()-ytSelf<1200) return;   /* let a jump settle first */
+  /* Only trust the clock while the right recording is really playing. While another book's recording is loading,
+     or a commercial is on, the player can report the old time or the commercial's time, which must not move the highlight. */
+  let dur=0, vid=''; try{ dur=YTP.getDuration()||0; vid=(YTP.getVideoData()||{}).video_id||''; }catch(e){}
+  const want=VIDEOS[V[ytI][0]];
+  const right = (!vid || vid===want.id) && (!dur || !want.end || (dur>=want.end-3 && dur<=want.end+90));
+  if(ytLoading){ if(st!==1 || !right || t<ytAt-3 || t>ytAt+30) return; ytLoading=false; if(/^Loading the reading/.test($('msg').textContent)) $('msg').textContent=''; }
+  if(!right) return;
+  if(st!==1 && st!==0) return;
   if(st===0 || t>=ytEnd+ytShift){
     const i=ytI, nx=V[i+1]; ytI=-1;
     const [cs,ce]=chapterRange();
