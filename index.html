@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow-Along Bible</title>
+<meta name="description" content="Listen to the King James Bible read aloud and follow the words as each verse is highlighted.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#15171a);--ink:light-dark(#1d2320,#e8e6df);--soft:light-dark(#646b66,#a2a8a3);--line:light-dark(#dcdcd2,#30363a);--panel:light-dark(#ffffff,#1d2024);--accent:light-dark(#2e4a7c,#a3b8e2);--on:light-dark(#fbe9a8,#5b4c12);--onink:light-dark(#1d2320,#fff6cc)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:600 20px/1.2 Georgia,serif;margin:0 0 6px}
+#vid{position:relative;width:100%;max-width:420px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+#vid.small{max-width:230px}
+#player,#vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#now{font-weight:600;min-width:9ch}
+#status{color:var(--soft);font-size:14px;margin:6px 0 0}
+details{margin-top:6px;font-size:14px;color:var(--soft)}
+details .bar{margin-top:6px}
+main{padding:16px 12px 40vh}
+h2{font:600 26px/1.2 Georgia,serif;margin:28px 0 10px;scroll-margin-top:var(--top,330px)}
+h2:first-child{margin-top:0}
+.v{font:400 20px/1.7 Georgia,serif;display:block;padding:4px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;scroll-margin-top:var(--top,330px)}
+.v sup{font:600 12px system-ui,sans-serif;color:var(--accent);margin-right:6px}
+.v:hover{background:var(--panel)}
+.v.on{background:var(--on);color:var(--onink)}
+#credit{color:var(--soft);font-size:14px;margin-top:40px}
+#credit a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="top"><div class="wrap">
+  <h1 id="title">Follow-Along Bible</h1>
+  <div id="vid"><div id="player"></div></div>
+  <div class="bar">
+    <button id="play" type="button">Play</button>
+    <select id="chap" aria-label="Chapter"></select>
+    <span id="now"></span>
+    <button id="follow" type="button" aria-pressed="true" title="Keep the verse being read in view">Follow</button>
+    <button id="size" type="button" aria-pressed="false" title="Make the video smaller to show more text">Small video</button>
+  </div>
+  <details><summary>Words not in step with the voice?</summary>
+    <div class="bar"><button id="earlier" type="button">Highlight sooner</button><button id="later" type="button">Highlight later</button><span id="shiftNote"></span></div>
+  </details>
+  <p id="status" role="status">Loading…</p>
+</div></div>
+<main><div class="wrap">
+  <div id="text"></div>
+  <p id="credit"></p>
+</div></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const BOOK = (new URLSearchParams(location.search).get('book') || 'genesis').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+const KEY = 'follow-' + BOOK;
+let data = null, T = [], els = [], player = null, ready = false, cur = -1, follow = load('follow-on', true), shift = load(KEY + '-shift', 0), lastSave = 0, userScroll = 0;
+
+function fmt(s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function setTop() { document.documentElement.style.setProperty('--top', ($('top').offsetHeight + 12) + 'px'); }
+
+function build() {
+  document.title = data.name + ' · Follow-Along Bible'; $('title').textContent = data.name + ' · King James Version';
+  const box = $('text'), sel = $('chap'); let n = 0;
+  data.chapters.forEach((ch, c) => {
+    const h = document.createElement('h2'); h.textContent = data.name + ' ' + (c + 1); h.id = 'c' + (c + 1); box.append(h);
+    const o = document.createElement('option'); o.value = c + 1; o.textContent = 'Chapter ' + (c + 1); sel.append(o);
+    ch.forEach((txt, v) => {
+      const s = document.createElement('span'); s.className = 'v'; s.dataset.i = n; s.tabIndex = 0; s.setAttribute('role', 'button');
+      const sup = document.createElement('sup'); sup.textContent = v + 1; s.append(sup, txt);
+      box.append(s); els.push(s); T.push({t: data.times[c][v] / 10, c: c + 1, v: v + 1}); n++;
+    });
+  });
+  $('credit').innerHTML = 'Reading: <a href="https://www.youtube.com/watch?v=' + encodeURIComponent(data.video) + '" target="_blank" rel="noopener">' + (data.videoTitle || 'YouTube video') + '</a>' + (data.videoBy ? ' by ' + data.videoBy : '') + '. Text: King James Version. Verse timing comes from the video’s captions, so it can be a moment early or late.';
+  box.addEventListener('click', e => { const s = e.target.closest('.v'); if (s) jump(+s.dataset.i, true); });
+  box.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('v')) { e.preventDefault(); jump(+e.target.dataset.i, true); } });
+  sel.onchange = () => { const i = T.findIndex(x => x.c === +sel.value); if (i >= 0) jump(i, false); };
+  paintShift(); setTop();
+}
+function find(t) { let lo = 0, hi = T.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (T[m].t <= t) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
+function mark(i, scroll) {
+  if (i === cur) return; if (cur >= 0) els[cur].classList.remove('on'); cur = i; if (i < 0) { $('now').textContent = ''; return; }
+  els[i].classList.add('on'); $('now').textContent = T[i].c + ':' + T[i].v; if (+$('chap').value !== T[i].c) $('chap').value = T[i].c;
+  if (scroll && Date.now() - userScroll > 4000) els[i].scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+function jump(i, play) {
+  userScroll = 0; mark(i, true); els[i].scrollIntoView({block: 'start', behavior: 'smooth'});
+  if (ready) { player.seekTo(Math.max(0, T[i].t + shift), true); if (play) player.playVideo(); } else pending = {i, play};
+  store(KEY + '-at', T[i].t);
+}
+let pending = null;
+function tick() {
+  if (!ready || !player.getCurrentTime) return; const t = player.getCurrentTime(), st = player.getPlayerState ? player.getPlayerState() : -1;
+  $('play').textContent = st === 1 ? 'Pause' : 'Play';
+  if (st !== 1 && st !== 2 && st !== 3) return;
+  mark(find(t - shift + 0.15), follow && st === 1);
+  if (st === 1 && Date.now() - lastSave > 5000) { lastSave = Date.now(); store(KEY + '-at', t); }
+}
+function paintShift() { $('shiftNote').textContent = shift === 0 ? 'No adjustment' : 'Highlight ' + Math.abs(shift).toFixed(1) + ' s ' + (shift < 0 ? 'sooner' : 'later'); }
+$('earlier').onclick = () => { shift = Math.round((shift - 0.5) * 10) / 10; store(KEY + '-shift', shift); paintShift(); };
+$('later').onclick = () => { shift = Math.round((shift + 0.5) * 10) / 10; store(KEY + '-shift', shift); paintShift(); };
+$('follow').setAttribute('aria-pressed', follow);
+$('follow').onclick = () => { follow = !follow; store('follow-on', follow); $('follow').setAttribute('aria-pressed', follow); userScroll = 0; if (follow && cur >= 0) els[cur].scrollIntoView({block: 'start', behavior: 'smooth'}); };
+$('size').onclick = () => { const s = $('vid').classList.toggle('small'); $('size').setAttribute('aria-pressed', s); store('follow-small', s); setTop(); };
+if (load('follow-small', false)) { $('vid').classList.add('small'); $('size').setAttribute('aria-pressed', true); }
+$('play').onclick = () => { if (!ready) return; if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); };
+for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { userScroll = Date.now(); }, {passive: true});
+addEventListener('resize', setTop);
+
+window.onYouTubeIframeAPIReady = () => { apiUp = true; startPlayer(); };
+let apiUp = false;
+function startPlayer() {
+  if (!apiUp || !data || player) return; const at = load(KEY + '-at', 0);
+  player = new YT.Player('player', {videoId: data.video, playerVars: {playsinline: 1, rel: 0, start: Math.floor(at)}, events: {
+    onReady: () => { ready = true; $('status').textContent = at > 5 ? 'Ready. Play picks up where you stopped, at ' + fmt(at) + '. Tap any verse to hear it from there.' : 'Ready. Press Play, or tap any verse to hear it from there.'; setTop();
+      const i = pending ? pending.i : find(at); if (pending) { player.seekTo(T[pending.i].t + shift, true); if (pending.play) player.playVideo(); pending = null; } else if (i > 0) { mark(i, false); els[i].scrollIntoView({block: 'start'}); }
+      setInterval(tick, 200); },
+    onError: () => { $('status').textContent = 'The video could not be played here. Check the internet connection, or open the video on YouTube from the link at the bottom.'; }
+  }});
+}
+(async () => {
+  try { const r = await fetch(BOOK + '.json'); if (!r.ok) throw 0; data = await r.json(); } catch (e) { $('status').textContent = 'This book is not ready yet.'; return; }
+  build(); $('status').textContent = 'Loading the video…'; startPlayer();
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { $('status').textContent = 'YouTube could not be reached. Check the internet connection and reload.'; }; document.head.append(s);
+})();
+window.__follow = {find, mark, T, get cur() { return cur; }};
+}
+</script>
+</body>
+</html>
